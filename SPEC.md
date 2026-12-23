@@ -1,5 +1,7 @@
 # Apartment scorer: spec
 
+> Simplified 2026-12-23 after the first build: six one-tap viewing marks (including gut feeling), everything else optional, score out of 10 in half points, city taken from the first address. The code wins where this differs.
+
 Build ONE self-contained file, `index.html` (vanilla JS/CSS, no libraries, CDNs, fonts or trackers). Used on a phone while viewing flats to rent in Italy, by a non-technical person. English UI, plain friendly copy, sentence case. No login, no server: state in localStorage (try/catch; tell the user if saving fails).
 
 ## Flow

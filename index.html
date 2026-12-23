@@ -21,13 +21,15 @@
     .levels{display:grid;gap:6px;padding:2px 0 14px}.level{display:flex;gap:12px;text-align:left;background:#fff;color:var(--ink);border-color:var(--line);font-weight:400}.level[aria-pressed=true]{background:var(--blue);color:#fff;border-color:var(--blue)}
     .compare th,.compare td{min-width:128px}.compare thead th{overflow-wrap:anywhere}.compare tbody th{position:sticky;left:0}
     .tabs button{flex:1;padding:.55rem .4rem}.table-wrap{background:#fff}
+    .quick{padding:12px 0;border-bottom:1px solid var(--line)}.taps{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;margin:6px 0}.taps .level{justify-content:center;font-weight:700;min-height:48px}.ends{display:flex;justify-content:space-between;gap:20px}.ends span:last-child{text-align:right}
+    .more>summary{min-height:44px;display:flex;align-items:center;font-weight:650;color:var(--blue);cursor:pointer;text-decoration:underline}form .more{margin-top:12px}.notice p{margin:0 0 10px}
     [hidden]{display:none!important}
   </style>
 </head>
 <body>
   <main class="shell">
-    <header class="top"><span class="brand">Flat shortlist</span><button class="secondary" id="setupBtn" aria-label="Edit setup">Setup</button></header>
-    <nav class="tabs" aria-label="Main navigation"><button data-view="list" class="active">Flats</button><button data-view="compare">Compare</button><button data-view="importance">Priorities</button><button data-view="share">Share</button></nav>
+    <header class="top"><span class="brand">Flat shortlist</span><button class="secondary" id="setupBtn" aria-label="Settings">Settings</button></header>
+    <nav class="tabs" aria-label="Main navigation"><button data-view="list" class="active">Flats</button><button data-view="compare">Compare</button><button data-view="share">Share</button></nav>
     <div id="message" class="status small" role="status"></div>
     <section id="list" class="view active"></section><section id="form" class="view"></section><section id="detail" class="view"></section><section id="compare" class="view"></section><section id="importance" class="view"></section><section id="share" class="view"></section>
     <footer class="footer">Map data © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer">OpenStreetMap contributors</a>. Addresses you look up are sent to Photon, and their map positions to Overpass. Everything else stays on this device unless you share it.</footer>
@@ -42,13 +44,15 @@ const CRITERIA = {
   pharmacy:{name:'Pharmacy',auto:1,w:1}, cafes:{name:'Cafes and restaurants',auto:1,w:1},
   park:{name:'Park',auto:1,w:2}, noise:{name:'Street noise risk',auto:1,w:2},
   cost:{name:'Cost against budget',auto:1,w:3}, energy:{name:'Energy class',auto:1,w:1},
-  cleanliness:{name:'Cleanliness',w:3}, condition:{name:'Condition',w:3}, kitchen:{name:'Kitchen',w:2},
-  bathroom:{name:'Bathroom',w:2}, light:{name:'Natural light',w:2}, space:{name:'Space and layout',w:3},
-  quiet:{name:'Quiet inside',w:3}, heating:{name:'Heating and cooling',w:2}, damp:{name:'Damp and mould',w:3},
+  cleanliness:{name:'Clean and in good condition',core:1,w:3}, kitchen:{name:'Kitchen',w:2},
+  bathroom:{name:'Bathroom',w:2}, light:{name:'Natural light',core:1,w:2}, space:{name:'Space and layout',core:1,w:3},
+  quiet:{name:'Quiet inside',core:1,w:3}, heating:{name:'Heating and cooling',w:2}, damp:{name:'Free of damp and mould',core:1,w:3}, gut:{name:'Gut feeling',core:1,w:3},
   furniture:{name:'Furniture and appliances',w:1}, building:{name:'Building and security',w:2},
   internet:{name:'Phone signal and internet',w:2}, landlord:{name:'Landlord or agent',w:2}
 };
 const KEYS = Object.keys(CRITERIA);
+const CORE = ['cleanliness','light','quiet','damp','space','gut'];
+const EXTRA = KEYS.filter(k=>!CRITERIA[k].auto&&!CRITERIA[k].core);
 const WALK = ['More than 20 min walk','Up to 20 min walk','Up to 15 min walk','Up to 10 min walk','Up to 5 min walk'];
 const FAR = ['More than 50 min walk','Up to 50 min walk','Up to 35 min walk','Up to 20 min walk','Up to 10 min walk'];
 const RUBRIC = {
@@ -58,8 +62,8 @@ const RUBRIC = {
   noise:['Several noise sources right outside','High risk','Some risk','Low risk','No obvious source nearby'],
   cost:['More than 15% over budget','Up to 15% over budget','Within budget','At least 10% under budget','At least 20% under budget'],
   energy:['Class G','Class E or F','Class D','Class B or C','Class A'],
-  cleanliness:['Dirty, smells or signs of pests','Needs a deep clean before moving in','Fine after a normal clean','Clean everywhere you look','Spotless, even inside cupboards and oven'],
-  condition:['Serious faults: leaks, unsafe wiring, broken windows','Several repairs needed','Worn, but everything works','Well kept, only small marks','Like new or recently renovated'],
+  cleanliness:['Dirty or falling apart','Needs repairs or a deep clean','A bit worn, but fine','Clean and well kept','Spotless or like new'],
+  gut:['I would not live here','Not really me','It would do','I would be happy here','I want this one'],
   kitchen:['Missing or unusable','Very little space or equipment','Basic, but you can cook daily','Good space and equipment','Everything you need, and a pleasure to use'],
   bathroom:['Broken fittings, mould or no hot water','Weak shower or old fittings','Works, nothing special','Good pressure, ventilation and fittings','Modern, bright and well ventilated'],
   light:['Lights needed all day','Mostly dim','Main room gets some daylight','Bright for most of the day','Sun and big windows in every main room'],
@@ -89,7 +93,7 @@ const energyScore = e => /^A/.test(e)?5:/^[BC]$/.test(e)?4:e==='D'?3:/^[EF]$/.te
 function totalScore(scores,weights,keys=KEYS){
   let sum=0,den=0,marked=0;
   for(const k of keys){const s=scores[k];if(s>=1&&s<=5){marked++;sum+=weights[k]*(s-1)/4;den+=weights[k]}}
-  return {total:den?Math.round(100*sum/den):null,marked,possible:keys.length,early:marked/keys.length<.6};
+  return {total:den?Math.round(20*sum/den)/2:null,marked,possible:keys.length,early:marked/keys.length<.6};
 }
 /* Distance in metres to an OSM element's outline; 0 when the point is inside a closed area. */
 function outlineDistance(p,x){
@@ -133,7 +137,7 @@ function cleanState(x){
   return {setup:{city:str(s.city),cityPoint:point(s.cityPoint),place:str(s.place),placePoint:point(s.placePoint),budget:num(s.budget)},weights,flats:x.flats.slice(0,200).filter(f=>f&&typeof f==='object'&&f.address).map(cleanFlat)};
 }
 const blank=()=>cleanState({setup:{},flats:[],weights:{}});
-let state=blank(),current=null;const busy=new Set();
+let state=blank(),current=null,moreOpen=false;const busy=new Set();
 try{const raw=localStorage.getItem(STORE);if(raw)state=cleanState(JSON.parse(raw))}catch(e){}
 
 function minutesTo(f,p){return f.point&&p?walkMinutes(metres(f.point,p)):null}
@@ -153,9 +157,9 @@ function evidence(f,k){
   const p=f.poi,near=(v,what)=>v?(v.name||what)+', about '+walkMinutes(v.m)+' min walk':null;
   if(k==='city'||k==='place'){
     const to=k==='city'?state.setup.cityPoint:state.setup.placePoint,m=minutesTo(f,to);
-    return m!=null?'About '+m+' min walk ('+(metres(f.point,to)/1000).toFixed(1)+' km in a straight line)':!to?(k==='city'?'Choose the city in Setup':'Choose the place in Setup'):'Look up the address to score this';
+    return m!=null?'About '+m+' min walk ('+(metres(f.point,to)/1000).toFixed(1)+' km in a straight line)':!to?(k==='city'?'Choose the city in Settings':'Choose the place in Settings'):'Look up the address to score this';
   }
-  if(k==='cost')return monthly(f)==null?'Add the rent to score this':!state.setup.budget?'Add a budget in Setup to score this':'€'+monthly(f)+' a month against a budget of €'+state.setup.budget;
+  if(k==='cost')return monthly(f)==null?'Add the rent to score this':!state.setup.budget?'Add a budget in Settings to score this':'€'+monthly(f)+' a month against a budget of €'+state.setup.budget;
   if(k==='energy')return f.energy==='unknown'?'Ask for the energy certificate (APE)':'Class '+f.energy;
   if(!p)return busy.has(f.id)?'Checking the map':f.point?'The map lookup has not finished':'Look up the address to score this';
   if(k==='transport')return [near(p.rail,'Station or tram stop'),p.bus?(p.rail?'bus stop':'Bus stop')+' about '+walkMinutes(p.bus.m)+' min walk':null].filter(Boolean).join('; ')||'No stops found nearby';
@@ -167,8 +171,9 @@ function scoresOf(f){const o={};for(const k of KEYS){const s=f.scores[k]??(CRITE
 const activeKeys=()=>KEYS.filter(k=>(k!=='place'||state.setup.placePoint)&&state.weights[k]>0);
 const totalOf=f=>totalScore(scoresOf(f),state.weights,activeKeys());
 const flagged=f=>DEALS.some(([k])=>f.deals[k]==='no');
-const title=f=>f.nickname||f.address;
-const ranked=()=>[...state.flats].sort((a,b)=>(totalOf(b).total??-1)-(totalOf(a).total??-1));
+const title=f=>f.nickname||f.address.split(',')[0];
+const viewed=f=>CORE.some(k=>f.scores[k]);
+const ranked=()=>[...state.flats].sort((a,b)=>viewed(b)-viewed(a)||(totalOf(b).total??-1)-(totalOf(a).total??-1));
 
 /* ---------- Page helpers ---------- */
 const $=s=>document.querySelector(s);
@@ -185,8 +190,8 @@ function show(name,keep){
   document.querySelectorAll('.tabs button').forEach(x=>{const on=x.dataset.view===name||(name==='detail'&&x.dataset.view==='list');x.classList.toggle('active',on);on?x.setAttribute('aria-current','page'):x.removeAttribute('aria-current')});
   if(!keep)scrollTo(0,0);
 }
-const plate=t=>el('div',{cls:'plate','aria-label':t.total==null?'No score yet':'Score '+t.total+' out of 100'},t.total==null?'–':String(t.total));
-const progress=t=>(t.early&&t.total!=null?'Early score, ':'')+t.marked+' of '+t.possible+' marked';
+const plate=t=>el('div',{cls:'plate','aria-label':t.total==null?'No score yet':'Score '+t.total+' out of 10'},t.total==null?'–':String(t.total));
+const progress=f=>{const n=CORE.filter(k=>f.scores[k]).length;return n===CORE.length?'Viewed':n?n+' of '+CORE.length+' viewing marks':'Location and cost only'};
 function money(f){if(f.rent==null)return 'Rent not added';const m=monthly(f);return '€'+m+' a month'+(f.extras?' with costs':'')+(f.size?', €'+(m/f.size).toFixed(1)+' per m²':'')}
 
 /* ---------- Address lookup ---------- */
@@ -203,18 +208,20 @@ function picker({id,label,hint,value,placeholder,city,onpick}){
       try{const r=await fetch(u,{signal:ctl.signal});if(!r.ok)throw Error();j=await r.json()}finally{clearTimeout(timer)}
       const hits=(j.features||[]).filter(h=>h.geometry?.coordinates).sort((a,b)=>(b.properties.countrycode==='IT')-(a.properties.countrycode==='IT'));
       if(!hits.length){out.replaceChildren('No match. Try the street name and city, without the flat number.');return}
+      const seen=new Set();
       out.replaceChildren(el('p',{cls:'small'},'Choose the right one:'),...hits.map(h=>{
         const p=h.properties,street=[p.street||p.name,p.housenumber].filter(Boolean).join(' ');
-        const name=[...new Set([p.street&&p.name?p.name:null,street,p.postcode,p.city||(city?null:p.locality),p.state,p.country].filter(Boolean))].join(', ');
+        const name=[...new Set([p.street&&p.name?p.name:null,street,city?null:p.locality,city?null:p.district,p.postcode,p.city,p.state,p.country].filter(Boolean))].join(', ');
+        if(seen.has(name))return null;seen.add(name);
         return el('button',{type:'button',cls:'result',onclick:()=>{
           const pt={lat:h.geometry.coordinates[1],lon:h.geometry.coordinates[0]};
-          input.value=name;onpick({name,point:pt});
+          const kept=city||p.housenumber?name:q;input.value=kept;onpick({name:kept,point:pt,city:p.city||''});
           out.replaceChildren(el('p',{cls:'small good'},'Address chosen. ',el('a',{href:osm(pt),target:'_blank',rel:'noopener noreferrer'},'Check the pin on the map')),!city&&!p.housenumber?el('p',{cls:'small'},'The map only knows the street, so distances are approximate.'):null||'');
-        }},name)}));
+        }},name)}).filter(Boolean));
     }catch(e){out.replaceChildren('The address lookup did not respond. Check your connection and try again.')}
   };
   input.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();go()}});
-  return el('div',{},el('label',{for:id},label),hint?el('p',{cls:'small muted hint'},hint):null,el('div',{cls:'lookup'},input,btn('Look up',go,'secondary')),out);
+  const box=el('div',{},el('label',{for:id},label),hint?el('p',{cls:'small muted hint'},hint):null,el('div',{cls:'lookup'},input,btn('Look up',go,'secondary')),out);box.lookup=go;return box;
 }
 const osm=p=>'https://www.openstreetmap.org/?mlat='+p.lat+'&mlon='+p.lon+'#map=18/'+p.lat+'/'+p.lon;
 const field=(id,label,value,props={})=>el('div',{},el('label',{for:id},label),el('input',{id,value:value??'',...props}));
@@ -222,44 +229,67 @@ const number={type:'number',min:0,step:'any',inputmode:'decimal'};
 
 /* ---------- Views ---------- */
 function renderSetup(){
-  const d={...state.setup},err=el('p',{cls:'bad',role:'alert'});
+  let next=null;const d={...state.setup},err=el('p',{cls:'bad',role:'alert'});
   $('#form').replaceChildren(el('form',{cls:'panel',novalidate:true,onsubmit:e=>{
     e.preventDefault();
-    if(!d.cityPoint){err.textContent='Press Look up next to the city, then choose it from the list.';return}
+    if($('#city').value.trim()&&!d.cityPoint){err.textContent='Press Look up next to the city, then choose it from the list.';return}
     if($('#place').value.trim()&&!d.placePoint){err.textContent='Look up the place you go most and choose it from the list, or clear it.';return}
-    d.budget=num($('#budget').value)||null;state.setup=d;if(save())say('Setup saved.');renderList();show('list');
-  }},el('h1',{},'Where are you looking?'),
-    picker({id:'city',label:'City',value:d.city,placeholder:'Bologna',city:true,onpick:r=>{d.city=r?.name||'';d.cityPoint=r?.point||null}}),
+    d.budget=num($('#budget').value)||null;state.setup=d;if(save())say('Settings saved.');if(next){next();return}renderList();show('list');
+  }},el('h1',{},'Settings'),
     picker({id:'place',label:'Place you go most (optional)',hint:'Work or university, for example.',value:d.place,onpick:r=>{d.place=r?.name||'';d.placePoint=r?.point||null}}),
-    field('budget','Monthly budget in € (optional)',d.budget,number),err,
-    el('div',{cls:'actions'},el('button',{},'Save setup'),state.setup.cityPoint?btn('Cancel',()=>{renderList();show('list')},'secondary'):null)));
+    field('budget','Monthly budget in € (optional)',d.budget,number),
+    picker({id:'city',label:'City',hint:'Used for the walk to the centre. Taken from your first flat.',value:d.city,placeholder:'Bologna',city:true,onpick:r=>{d.city=r?.name||'';d.cityPoint=r?.point||null}}),
+    err,
+    el('div',{cls:'actions'},el('button',{},'Save settings'),btn('Cancel',()=>{renderList();show('list')},'secondary')),
+    el('div',{cls:'actions'},btn('Choose what matters most',e=>{next=renderImportance;e.target.form.requestSubmit()},'secondary'))));
   show('form');
 }
 function renderList(){
   const v=$('#list');v.replaceChildren();
-  if(!state.setup.cityPoint&&!state.flats.length){v.append(el('div',{cls:'panel empty'},el('h1',{},'Score every flat the same way'),el('p',{},'Type in an address and the location scores fill themselves in. You mark the inside at the viewing.'),btn('Choose your city',renderSetup)));return}
+  if(!state.flats.length){v.append(el('div',{cls:'panel empty'},el('h1',{},'Which flat should you take?'),el('p',{},'Add an address and see how good the location is. After the viewing, tap six quick marks. The best flat rises to the top.'),btn('Add your first flat',()=>renderForm())));return}
   v.append(el('div',{cls:'actions'},btn('Add a flat',()=>renderForm())));
-  if(!state.flats.length)v.append(el('div',{cls:'panel empty'},el('h1',{},'No flats yet'),el('p',{},'Add one from a listing before you visit. Location and cost are scored straight away.')));
-  for(const f of ranked()){const t=totalOf(f);v.append(el('button',{type:'button',cls:'flat-row',onclick:()=>renderDetail(f.id)},plate(t),el('span',{cls:'flat-info'},el('strong',{},title(f)),el('span',{cls:'small muted'},money(f)),el('span',{cls:'small muted'},progress(t)),flagged(f)?el('span',{cls:'small bad'},el('b',{},'Dealbreaker flagged')):null)))}
+  const all=ranked(),mixed=all.some(viewed)&&!all.every(viewed);
+  for(const f of all){const t=totalOf(f);if(mixed&&(f===all[0]||f===all.find(x=>!viewed(x))))v.append(el('h2',{},viewed(f)?'Viewed':'Still to view'));v.append(el('button',{type:'button',cls:'flat-row',onclick:()=>renderDetail(f.id)},plate(t),el('span',{cls:'flat-info'},el('strong',{},title(f)),el('span',{cls:'small muted'},money(f)),el('span',{cls:'small muted'},progress(f)),flagged(f)?el('span',{cls:'small bad'},el('b',{},'Dealbreaker flagged')):null)))}
+  if(!state.setup.budget||!state.setup.placePoint)v.append(el('div',{cls:'notice'},el('p',{},'Add your '+[state.setup.budget?null:'budget',state.setup.placePoint?null:'work or university'].filter(Boolean).join(' and ')+' to score that too.'),btn('Open settings',renderSetup,'secondary')));
+  v.append(el('div',{cls:'notice'},el('p',{},'Your list is only on this phone. Send yourself a copy now and then so you can’t lose it.'),btn('Send a copy',sendCopy,'secondary')));
 }
 function renderForm(id){
-  const f=state.flats.find(x=>x.id===id),d=f?{...f}:cleanFlat({}),err=el('p',{cls:'bad',role:'alert'}),before=JSON.stringify(d.point);
+  const f=state.flats.find(x=>x.id===id),d=f?{...f}:cleanFlat({}),err=el('p',{cls:'bad',role:'alert'}),before=JSON.stringify(d.point);let asked=false,town='';
+  const where=picker({id:'address',label:'Address',hint:'Street, number and city.',value:d.address,placeholder:'Via Zamboni 33, Bologna',onpick:r=>{d.point=r?.point||null;town=r?.city||'';if(r)err.textContent=''}});
   $('#form').replaceChildren(el('form',{cls:'panel',novalidate:true,onsubmit:e=>{
     e.preventDefault();const link=$('#link').value.trim(),address=$('#address').value.trim();
     if(!address){err.textContent='Add the address.';return}
+    if(!d.point&&!asked&&address!==f?.address){asked=true;where.lookup();err.textContent='Choose the matching address above to score the location, or press Save flat again to skip it.';where.scrollIntoView({block:'start'});return}
     if(link&&!safeLink(link)){err.textContent='The listing link should start with https://';return}
     Object.assign(d,{address,nickname:$('#nickname').value.trim(),rent:num($('#rent').value),extras:num($('#extras').value),size:num($('#size').value)||null,energy:$('#energy').value,link});
     if(JSON.stringify(d.point)!==before)d.poi=null;
     if(f)Object.assign(f,d);else state.flats.push(d);
-    save();renderDetail(d.id);if(d.point&&!d.poi)runLocation(d.id);
+    save();navigator.storage?.persist?.().catch(()=>{});renderDetail(d.id);if(d.point&&!state.setup.cityPoint&&town)findCity(town,d);if(d.point&&!d.poi)runLocation(d.id);
   }},el('h1',{},f?'Edit flat':'Add a flat'),
-    picker({id:'address',label:'Address',hint:'Look it up to get the location scores. If you skip that, you can mark them yourself.',value:d.address,placeholder:'Via Zamboni 33, Bologna',onpick:r=>{d.point=r?.point||null}}),
-    field('nickname','Nickname (optional)',d.nickname,{placeholder:'Top floor with balcony',maxlength:80}),
-    el('div',{cls:'two'},field('rent','Monthly rent in €',d.rent,number),field('extras','Extra monthly costs in €',d.extras,number)),
-    el('div',{cls:'two'},field('size','Size in m²',d.size,number),el('div',{},el('label',{for:'energy'},'Energy class'),el('select',{id:'energy'},ENERGY.map(x=>el('option',{value:x,selected:x===d.energy},x==='unknown'?'Not known':x))))),
-    field('link','Listing link (optional)',d.link,{type:'url',placeholder:'https://'}),err,
+    where,
+    field('rent','Monthly rent in €',d.rent,number),field('link','Listing link (optional)',d.link,{type:'url',placeholder:'https://'}),
+    el('details',{cls:'more',open:!!f},el('summary',{},'More details (optional)'),field('nickname','Nickname',d.nickname,{placeholder:'Top floor with balcony',maxlength:80}),
+      el('div',{cls:'two'},field('extras','Extra monthly costs in €',d.extras,number),field('size','Size in m²',d.size,number)),
+      el('label',{for:'energy'},'Energy class'),el('select',{id:'energy'},ENERGY.map(x=>el('option',{value:x,selected:x===d.energy},x==='unknown'?'Not known':x)))),err,
     el('div',{cls:'actions'},el('button',{},'Save flat'),btn('Cancel',()=>f?renderDetail(id):(renderList(),show('list')),'secondary'))));
   show('form');
+}
+/* The first flat's address tells us the city, so nobody has to set it up. */
+async function findCity(town,f){
+  try{
+    const r=await fetch('https://photon.komoot.io/api/?limit=5&layer=city&q='+encodeURIComponent(town)+'&lat='+f.point.lat+'&lon='+f.point.lon,{signal:AbortSignal.timeout?.(15000)}),j=await r.json();
+    const hit=j.features.map(h=>({name:h.properties.name,p:{lat:h.geometry.coordinates[1],lon:h.geometry.coordinates[0]}})).filter(h=>metres(h.p,f.point)<30000).sort((a,b)=>metres(a.p,f.point)-metres(b.p,f.point));
+    const best=hit.find(h=>h.name===town)||hit[0];
+    if(best&&!state.setup.cityPoint){state.setup.city=best.name;state.setup.cityPoint=best.p;save();redraw(f.id)}
+  }catch(e){}
+}
+function redraw(id){if(current===id&&$('#detail').classList.contains('active')){const a=document.activeElement;if(a?.id!=='notes')renderDetail(id,a?.id||true)}else if($('#list').classList.contains('active'))renderList()}
+/* One-tap marks for the viewing: numbers in a row, the ends explained, the chosen level spelled out. */
+function quick(f,k){
+  const s=f.scores[k],T=RUBRIC[k];
+  return el('div',{cls:'quick',role:'group','aria-label':CRITERIA[k].name},el('strong',{},CRITERIA[k].name),
+    el('div',{cls:'taps'},[1,2,3,4,5].map(n=>el('button',{type:'button',id:'q-'+k+n,cls:'level','aria-pressed':String(s===n),'aria-label':n+': '+T[n-1],onclick:()=>{if(s===n)delete f.scores[k];else f.scores[k]=n;save();renderDetail(f.id,'q-'+k+n)}},String(n)))),
+    s?el('div',{cls:'small'},T[s-1]):el('div',{cls:'ends small muted'},el('span',{},T[0]),el('span',{},T[4])));
 }
 function criterion(f,k){
   const c=CRITERIA[k],s=scoresOf(f)[k],own=f.scores[k]!=null,mark=v=>{if(v==null)delete f.scores[k];else f.scores[k]=v;save();renderDetail(f.id,'c-'+k)};
@@ -269,18 +299,18 @@ function criterion(f,k){
 function renderDetail(id,focus){
   const f=state.flats.find(x=>x.id===id);if(!f){renderList();show('list');return}
   const keep=!!focus,y=scrollY,t=totalOf(f),v=$('#detail');current=id;
-  const autos=KEYS.filter(k=>CRITERIA[k].auto&&(k!=='place'||state.setup.placePoint)),mine=KEYS.filter(k=>!CRITERIA[k].auto);
+  const autos=KEYS.filter(k=>CRITERIA[k].auto&&(k!=='place'||state.setup.placePoint));
   const notes=el('textarea',{id:'notes',value:f.notes,maxlength:5000,oninput:e=>{f.notes=e.target.value;save()}});
   v.replaceChildren(
-    el('div',{cls:'panel'},el('div',{cls:'head'},plate(t),el('div',{},el('h1',{},title(f)),f.nickname?el('div',{cls:'small muted'},f.address):null,el('div',{cls:'small'},money(f)),el('div',{cls:'small'},progress(t)),flagged(f)?el('div',{cls:'small bad'},el('b',{},'Dealbreaker flagged')):null)),
+    el('div',{cls:'panel'},el('div',{cls:'head'},plate(t),el('div',{},el('h1',{},title(f)),title(f)!==f.address?el('div',{cls:'small muted'},f.address):null,el('div',{cls:'small'},money(f)),el('div',{cls:'small'},progress(f)),flagged(f)?el('div',{cls:'small bad'},el('b',{},'Dealbreaker flagged')):null)),
       el('p',{cls:'links small'},f.link?el('a',{href:f.link,target:'_blank',rel:'noopener noreferrer'},'Open listing'):null,f.point?el('a',{href:osm(f.point),target:'_blank',rel:'noopener noreferrer'},'Check the pin on the map'):null),
       el('div',{cls:'actions'},btn('Edit details',()=>renderForm(id),'secondary'),btn('Delete',()=>{if(confirm('Delete '+title(f)+'? This cannot be undone.')){state.flats=state.flats.filter(x=>x.id!==id);save();renderList();show('list')}},'danger-quiet'))),
-    el('div',{cls:'panel'},el('h2',{},'Filled in for you'),el('p',{cls:'small muted'},'Walking times are estimates from map distance. Tap a row to see the scale or change the score.'),autos.map(k=>criterion(f,k)),
+    el('div',{cls:'panel'},el('h2',{},'At the viewing'),el('p',{cls:'small muted'},'Tap 1 (bad) to 5 (great). Tap again to clear.'),CORE.map(k=>quick(f,k)),el('label',{for:'notes'},'Notes'),notes),
+    el('div',{cls:'panel'},el('h2',{},'Location and cost'),el('p',{cls:'small muted'},'Filled in for you. Walking times are estimates. Tap a row to change a score.'),autos.map(k=>criterion(f,k)),
       f.point?el('div',{cls:'actions'},el('button',{type:'button',cls:'secondary',disabled:busy.has(id),onclick:()=>runLocation(id)},busy.has(id)?'Checking the map…':'Check the map again')):null),
-    el('div',{cls:'panel'},el('h2',{},'Mark at the viewing'),el('p',{cls:'small muted'},'Tap a row and choose the line that fits best.'),mine.map(k=>criterion(f,k))),
-    el('div',{cls:'panel'},el('h2',{},'Dealbreakers'),el('p',{cls:'small muted'},'A “no” flags the flat but leaves its score alone. These are prompts, not legal advice.'),
-      DEALS.map(([k,label])=>el('div',{cls:'deal'},el('label',{for:'d-'+k},label),el('select',{id:'d-'+k,onchange:e=>{if(e.target.value)f.deals[k]=e.target.value;else delete f.deals[k];save();renderDetail(id,'d-'+k)}},[['','Not asked yet'],['yes','Yes'],['no','No']].map(([val,l])=>el('option',{value:val,selected:(f.deals[k]||'')===val},l)))))),
-    el('div',{cls:'panel'},el('label',{for:'notes'},'Notes'),notes));
+    el('details',{cls:'panel more',open:moreOpen,ontoggle:e=>{moreOpen=e.target.open}},el('summary',{},'More detail (optional)'),EXTRA.map(k=>criterion(f,k)),
+    el('div',{},el('h2',{},'Before you sign'),el('p',{cls:'small muted'},'A “no” flags the flat but leaves its score alone. These are prompts, not legal advice.'),
+      DEALS.map(([k,label])=>el('div',{cls:'deal'},el('label',{for:'d-'+k},label),el('select',{id:'d-'+k,onchange:e=>{if(e.target.value)f.deals[k]=e.target.value;else delete f.deals[k];save();renderDetail(id,'d-'+k)}},[['','Not asked yet'],['yes','Yes'],['no','No']].map(([val,l])=>el('option',{value:val,selected:(f.deals[k]||'')===val},l))))))));
   show('detail',keep);if(keep){if(typeof focus==='string')document.getElementById(focus)?.focus({preventScroll:true});scrollTo(0,y)}
 }
 function query(p){
@@ -299,7 +329,7 @@ async function overpass(p,host){
 }
 async function runLocation(id){
   let f=state.flats.find(x=>x.id===id);if(!f?.point||busy.has(id))return;
-  const p=f.point,refresh=()=>{if(current===id&&$('#detail').classList.contains('active')){const a=document.activeElement;if(a?.id!=='notes')renderDetail(id,a?.id||true)}else if($('#list').classList.contains('active'))renderList()};
+  const p=f.point,refresh=()=>redraw(id);
   busy.add(id);say('Checking what is near '+title(f)+'…');refresh();
   try{
     /* Same service, two addresses: the main one can land on an overloaded server. */
@@ -311,16 +341,16 @@ async function runLocation(id){
   busy.delete(id);refresh();
 }
 function renderCompare(){
-  const v=$('#compare'),fs=ranked();v.replaceChildren(el('h1',{},'Compare flats'));
+  const v=$('#compare'),fs=ranked();v.replaceChildren(el('h1',{},'Compare flats'),el('p',{cls:'small muted'},'Within half a point is a tie. Go with the one you liked.'));
   if(!fs.length)v.append(el('p',{},'Add a flat first.'));
   else{
     const all=fs.map(scoresOf),row=(name,vals,unit)=>{const top=Math.max(...vals.filter(x=>x!=null)),tie=vals.every(x=>x===top);return el('tr',{},el('th',{scope:'row'},name),vals.map(x=>el('td',{cls:x!=null&&x===top&&!tie?'best':''},x==null?'–':x+unit,x!=null&&x===top&&!tie?el('span',{cls:'small'},' best'):null)))};
-    v.append(el('div',{cls:'table-wrap',tabindex:0},el('table',{cls:'compare'},el('thead',{},el('tr',{},el('td',{}),fs.map(f=>el('th',{scope:'col'},title(f),flagged(f)?el('div',{cls:'small bad'},'Dealbreaker'):null)))),el('tbody',{},row('Total',fs.map(f=>totalOf(f).total),''),el('tr',{},el('th',{scope:'row'},'Monthly cost'),fs.map(f=>el('td',{},monthly(f)==null?'–':'€'+monthly(f)))),activeKeys().map(k=>row(CRITERIA[k].name,all.map(s=>s[k]),''))))));
+    v.append(el('div',{cls:'table-wrap',tabindex:0},el('table',{cls:'compare'},el('thead',{},el('tr',{},el('td',{}),fs.map(f=>el('th',{scope:'col'},title(f),flagged(f)?el('div',{cls:'small bad'},'Dealbreaker'):null)))),el('tbody',{},row('Total',fs.map(f=>totalOf(f).total),''),el('tr',{},el('th',{scope:'row'},'Monthly cost'),fs.map(f=>el('td',{},monthly(f)==null?'–':'€'+monthly(f)))),activeKeys().filter(k=>all.some(o=>o[k]!=null)).map(k=>row(CRITERIA[k].name,all.map(s=>s[k]),''))))));
   }
   show('compare');
 }
 function renderImportance(){
-  $('#importance').replaceChildren(el('div',{cls:'panel'},el('h1',{},'What matters to you?'),el('p',{cls:'muted'},'More important things count for more in the total.'),KEYS.map(k=>el('div',{cls:'import-row'},el('label',{for:'w-'+k},CRITERIA[k].name),el('select',{id:'w-'+k,onchange:e=>{state.weights[k]=Number(e.target.value);save()}},['Ignore','Nice to have','Important','Essential'].map((s,n)=>el('option',{value:n,selected:state.weights[k]===n},s)))))));
+  $('#importance').replaceChildren(el('div',{cls:'panel'},el('h1',{},'What matters to you?'),el('p',{cls:'muted'},'More important things count for more in the score. Changes save as you go.'),KEYS.map(k=>el('div',{cls:'import-row'},el('label',{for:'w-'+k},CRITERIA[k].name),el('select',{id:'w-'+k,onchange:e=>{state.weights[k]=Number(e.target.value);save()}},['Ignore','Nice to have','Important','Essential'].map((s,n)=>el('option',{value:n,selected:state.weights[k]===n},s))))),el('div',{cls:'actions'},btn('Done',()=>{renderList();show('list')}))));
   show('importance');
 }
 
@@ -328,11 +358,16 @@ function renderImportance(){
 const encode=s=>{let b='';for(const c of new TextEncoder().encode(s))b+=String.fromCharCode(c);return btoa(b).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'')};
 const decode=s=>new TextDecoder('utf-8',{fatal:true}).decode(Uint8Array.from(atob(s.replace(/-/g,'+').replace(/_/g,'/')),c=>c.charCodeAt(0)));
 function download(name,blob){const a=el('a',{href:URL.createObjectURL(blob),download:name});document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),10000)}
+const shareLink=()=>location.href.split('#')[0]+'#data='+encode(JSON.stringify(state));
+async function sendCopy(){
+  if(!navigator.share){renderShare();return}
+  try{await navigator.share({title:'My flat shortlist',url:shareLink()});say('Copy sent.')}catch(e){if(e.name!=='AbortError')renderShare()}
+}
 function renderShare(){
   const file=el('input',{type:'file',id:'restore',accept:'.json,application/json',onchange:async e=>{const x=e.target.files[0];e.target.value='';if(!x)return;try{askImport(cleanState(JSON.parse(await x.text())))}catch(err){say('That file is not a flat shortlist backup.',true)}}});
   const linkBox=el('textarea',{readonly:true,hidden:true,'aria-label':'Share link'});
   $('#share').replaceChildren(
-    el('div',{cls:'panel'},el('h1',{},'Share your list'),el('p',{},'The link holds a copy of your flats, scores and notes, including addresses. Later changes need a new link.'),btn('Copy share link',async()=>{const u=location.href.split('#')[0]+'#data='+encode(JSON.stringify(state));try{await navigator.clipboard.writeText(u);say('Link copied.')}catch(e){linkBox.hidden=false;linkBox.value=u;linkBox.select();say('Copy the link from the box.')}}),linkBox),
+    el('div',{cls:'panel'},el('h1',{},'Share your list'),el('p',{},'The link holds a copy of your flats, scores and notes, including addresses. Later changes need a new link.'),navigator.share?btn('Send a copy',sendCopy):null,' ',btn('Copy share link',async()=>{const u=shareLink();try{await navigator.clipboard.writeText(u);say('Link copied.')}catch(e){linkBox.hidden=false;linkBox.value=u;linkBox.select();say('Copy the link from the box.')}}),linkBox),
     el('div',{cls:'panel'},el('h2',{},'Excel'),el('p',{},'Get a marking sheet with your flats, the scale and totals that update when you change a score.'),btn('Download Excel file',()=>download('flat-shortlist.xlsx',xlsx()))),
     el('div',{cls:'panel'},el('h2',{},'Backup'),el('p',{},'Your list lives in this browser only. A backup lets you move it or get it back.'),btn('Download backup',()=>download('flat-shortlist-backup.json',new Blob([JSON.stringify(state,null,1)],{type:'application/json'}))),el('label',{for:'restore'},'Restore from a backup'),file));
   show('share');
@@ -348,9 +383,9 @@ function xlsx(){
   const cell=(v,r,c)=>{if(v==null||v==='')return '';let s=r===0?1:0;if(typeof v==='object'&&v.s!=null)s=v.s;const ref='<c r="'+col(c)+(r+1)+'" s="'+s+'"';if(typeof v==='object'){if(v.f)return ref+'><f>'+X(v.f)+'</f>'+(v.v==null?'':'<v>'+v.v+'</v>')+'</c>';v=v.v;if(v==null)return ref+'/>'}return typeof v==='number'?ref+'><v>'+v+'</v></c>':ref+' t="inlineStr"><is><t xml:space="preserve">'+X(v)+'</t></is></c>'};
   const sheet=(rows,widths,extra='')=>'<worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><sheetViews><sheetView workbookViewId="0"><pane xSplit="1" ySplit="1" topLeftCell="B2" activePane="bottomRight" state="frozen"/></sheetView></sheetViews><cols>'+widths.map((w,i)=>'<col min="'+(i+1)+'" max="'+(i+1)+'" width="'+w+'" customWidth="1"/>').join('')+'</cols><sheetData>'+rows.map((r,i)=>'<row r="'+(i+1)+'">'+r.map((v,c)=>cell(v,i,c)).join('')+'</row>').join('')+'</sheetData>'+extra+'</worksheet>';
   const slots=Math.max(fs.length+5,8),sc=fs.map(scoresOf),act=activeKeys();
-  const total=i=>{const c=col(i+2),w='$B$2:$B$'+last,r=c+'2:'+c+last;return {f:'IF(SUMPRODUCT('+w+'*('+r+'<>""))=0,"",ROUND(100*SUMPRODUCT('+w+'*('+r+'<>"")*('+r+'-1))/4/SUMPRODUCT('+w+'*('+r+'<>"")),0))',v:fs[i]?totalOf(fs[i]).total:null,s:1}};
+  const total=i=>{const c=col(i+2),w='$B$2:$B$'+last,r=c+'2:'+c+last;return {f:'IF(SUMPRODUCT('+w+'*('+r+'<>""))=0,"",ROUND(20*SUMPRODUCT('+w+'*('+r+'<>"")*('+r+'-1))/4/SUMPRODUCT('+w+'*('+r+'<>"")),0)/2)',v:fs[i]?totalOf(fs[i]).total:null,s:1}};
   const S=[...Array(slots).keys()];
-  const scores=[['Criterion','Importance (0 to 3)',...S.map(i=>fs[i]?title(fs[i]):'Flat '+(i+1))],...KEYS.map(k=>[CRITERIA[k].name,{v:act.includes(k)||k!=='place'?state.weights[k]:0,s:2},...S.map(i=>({v:sc[i]?.[k]??null,s:2}))]),[{v:'Total out of 100',s:1},null,...S.map(total)],[],['Fill in the blue cells. Score 1 (worst) to 5 (best) using the Rubric sheet. Leave a cell empty if you have not checked it.']];
+  const scores=[['Criterion','Importance (0 to 3)',...S.map(i=>fs[i]?title(fs[i]):'Flat '+(i+1))],...KEYS.map(k=>[CRITERIA[k].name,{v:act.includes(k)||k!=='place'?state.weights[k]:0,s:2},...S.map(i=>({v:sc[i]?.[k]??null,s:2}))]),[{v:'Total out of 10',s:1},null,...S.map(total)],[],['Fill in the blue cells. Score 1 (worst) to 5 (best) using the Rubric sheet. Leave a cell empty if you have not checked it.']];
   const ranking=[['Flat','Score','Marked','Rent (€)','Extra costs (€)','Size (m²)','Energy class','Dealbreaker','Address','Listing','Notes'],...fs.map((f,i)=>[title(f),{f:"Scores!"+col(i+2)+(n+2),v:totalOf(f).total,s:0},totalOf(f).marked,f.rent,f.extras,f.size,f.energy==='unknown'?'Not known':f.energy,flagged(f)?'Yes':'No',f.address,f.link,f.notes])];
   const rubric=[['Criterion','1','2','3','4','5'],...KEYS.map(k=>[CRITERIA[k].name,...RUBRIC[k].map(v=>({v,s:3}))])];
   const dv=(ref,a,b)=>'<dataValidation type="whole" allowBlank="1" showErrorMessage="1" errorTitle="Score" error="Use a whole number from '+a+' to '+b+'" sqref="'+ref+'"><formula1>'+a+'</formula1><formula2>'+b+'</formula2></dataValidation>';
@@ -380,7 +415,7 @@ function xlsx(){
 window.__scorer={metres,walkMinutes,proximity,centre,transit,cafeScore,noiseScore,costScore,energyScore,totalScore,outlineDistance};
 
 /* ---------- Start ---------- */
-document.querySelectorAll('.tabs button').forEach(b=>b.onclick=()=>({list:()=>{renderList();show('list')},compare:renderCompare,importance:renderImportance,share:renderShare})[b.dataset.view]());
+document.querySelectorAll('.tabs button').forEach(b=>b.onclick=()=>({list:()=>{renderList();show('list')},compare:renderCompare,share:renderShare})[b.dataset.view]());
 $('#setupBtn').onclick=renderSetup;
 function fromHash(){if(!location.hash.startsWith('#data='))return;const raw=location.hash.slice(6);history.replaceState(null,'',location.href.split('#')[0]);try{askImport(cleanState(JSON.parse(decode(raw))))}catch(e){say('This shared link is incomplete. Ask for it again.',true)}}
 addEventListener('hashchange',fromHash);renderList();fromHash();
