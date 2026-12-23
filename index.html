@@ -1,0 +1,389 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex">
+  <title>Flat shortlist</title>
+  <style>
+    :root{--paper:#fff;--plaster:#e9eef2;--blue:#143c8c;--ink:#17223b;--green:#2f6b4f;--brick:#a63d2f;--line:#c8d2dc;--soft:#f6f8fa}*{box-sizing:border-box}html{background:var(--plaster);color:var(--ink);font:16px/1.45 system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}body{margin:0}button,input,select,textarea{font:inherit}button,input,select,textarea{min-height:44px}button{border:1px solid var(--blue);background:var(--blue);color:#fff;border-radius:4px;padding:.55rem .85rem;cursor:pointer;font-weight:650}button.secondary{color:var(--blue);background:#fff}button.danger{background:var(--brick);border-color:var(--brick)}button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid #f1b94c;outline-offset:2px}a{color:var(--blue)}.shell{max-width:760px;margin:auto;padding:0 16px 36px}.top{padding:18px 0 12px;border-bottom:3px solid var(--blue);display:flex;justify-content:space-between;align-items:center;gap:12px}.brand{font-weight:750;color:var(--blue);font-size:1.15rem}.top button{min-width:44px}.tabs{display:flex;gap:4px;overflow:auto;padding:12px 0}.tabs button{white-space:nowrap;background:transparent;color:var(--ink);border-color:transparent}.tabs button.active{color:var(--blue);border-color:var(--blue);background:#fff}.view{display:none}.view.active{display:block}.panel,.flat-row,.notice{background:var(--paper);border:1px solid var(--line);border-radius:5px;padding:16px;margin:12px 0}.panel h1,.panel h2,.panel h3{line-height:1.15;margin:.15rem 0 .7rem}.muted{color:#536075}.small{font-size:.875rem}.notice{border-left:5px solid var(--blue)}.warning{border-left-color:var(--brick)}.good{color:var(--green)}.bad{color:var(--brick)}label{display:block;font-weight:650;margin:13px 0 4px}input,select,textarea{width:100%;border:1px solid #8493a3;border-radius:4px;background:#fff;padding:.55rem}textarea{min-height:100px}.two{display:grid;grid-template-columns:1fr 1fr;gap:10px}.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:16px}.plate{width:76px;height:76px;flex:0 0 76px;background:#fff;border:4px solid var(--blue);border-radius:4px;color:var(--blue);display:grid;place-items:center;font-family:Impact,"Arial Narrow",sans-serif;font-size:2.5rem;font-stretch:condensed;font-weight:900;line-height:1;letter-spacing:-.08em;padding-right:4px}.flat-row{display:flex;gap:14px;align-items:center;text-decoration:none;color:var(--ink)}.flat-row .flat-info{min-width:0;flex:1}.flat-row h2{font-size:1.08rem;margin:0 0 3px}.tag{display:inline-block;border:1px solid currentColor;border-radius:12px;padding:1px 8px;font-size:.78rem;margin-right:5px}.tag.bad{color:var(--brick)}.empty{text-align:center;padding:32px 16px}.result{padding:10px;border:1px solid var(--line);margin:7px 0;background:#fff;width:100%;color:var(--ink);text-align:left}.criterion{padding:14px 0;border-bottom:1px solid var(--line)}.criterion:last-child{border:0}.criterion h3{margin:0 0 3px;font-size:1rem}.evidence{font-size:.87rem;color:#536075;margin:5px 0}.scores{display:flex;gap:5px;flex-wrap:wrap}.score-choice{min-width:44px;padding:.4rem;border:1px solid var(--line);background:#fff;color:var(--ink)}.score-choice.selected{background:var(--blue);color:#fff;border-color:var(--blue)}.score-choice[disabled]{opacity:.5}.rubric{font-size:.8rem;margin:7px 0;color:#536075}.toggle{display:flex;align-items:center;gap:8px;margin:8px 0;font-weight:400}.toggle input{width:20px;min-height:20px}.dl{display:grid;grid-template-columns:auto 1fr;gap:5px 12px;margin:0}.dl dt{font-weight:700}.deal{padding:12px 0;border-bottom:1px solid var(--line)}.deal select{max-width:180px}.table-wrap{overflow:auto}.compare{border-collapse:collapse;width:100%;font-size:.9rem}.compare th,.compare td{border:1px solid var(--line);padding:8px;text-align:left;vertical-align:top}.compare th{background:var(--soft)}.best{font-weight:800;text-decoration:underline;text-decoration-thickness:2px}.import-row{display:grid;grid-template-columns:1fr 154px;gap:10px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line)}.import-row select{min-width:0}.footer{font-size:.78rem;color:#536075;margin-top:28px;padding-top:12px;border-top:1px solid var(--line)}dialog{width:min(560px,calc(100% - 24px));border:1px solid var(--line);border-radius:6px;color:var(--ink)}dialog::backdrop{background:rgb(23 34 59 / .45)}.status{min-height:1.4em;margin:8px 0}.nowrap{white-space:nowrap}@media(max-width:430px){.two{grid-template-columns:1fr}.import-row{grid-template-columns:1fr}.plate{width:68px;height:68px;flex-basis:68px;font-size:2.2rem}}@media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important;transition:none!important}}
+    h1{font-size:1.45rem;line-height:1.15}h2{font-size:1.15rem}.hint{margin:0 0 4px}
+    .lookup{display:flex;gap:8px}.lookup input{flex:1;min-width:0}.lookup button{white-space:nowrap}
+    button.flat-row{width:100%;text-align:left;font-weight:400;color:var(--ink);background:#fff;border-color:var(--line)}
+    .flat-info{display:flex;flex-direction:column;overflow-wrap:anywhere}.flat-info strong{font-size:1.08rem}
+    .plate{border-radius:7px;letter-spacing:-.02em;padding:0}
+    .head{display:flex;gap:14px;align-items:flex-start;overflow-wrap:anywhere}.head h1{margin:0 0 4px}.links{display:flex;gap:18px;flex-wrap:wrap}
+    button.danger-quiet{background:#fff;color:var(--brick);border-color:var(--brick)}button:disabled{opacity:.6;cursor:default}
+    .criterion{padding:0}.criterion summary{display:flex;gap:12px;align-items:center;min-height:56px;padding:9px 0;cursor:pointer;list-style:none}.criterion summary::-webkit-details-marker{display:none}
+    summary:focus-visible{outline:3px solid #f1b94c;outline-offset:2px}
+    .what{display:flex;flex-direction:column;min-width:0;overflow-wrap:anywhere}
+    .mark{flex:0 0 36px;height:36px;display:grid;place-items:center;border:2px solid var(--blue);border-radius:4px;color:var(--blue);font-weight:800;font-size:1.1rem}.mark.none{border:1px dashed #8493a3;color:#536075}
+    .levels{display:grid;gap:6px;padding:2px 0 14px}.level{display:flex;gap:12px;text-align:left;background:#fff;color:var(--ink);border-color:var(--line);font-weight:400}.level[aria-pressed=true]{background:var(--blue);color:#fff;border-color:var(--blue)}
+    .compare th,.compare td{min-width:128px}.compare thead th{overflow-wrap:anywhere}.compare tbody th{position:sticky;left:0}
+    .tabs button{flex:1;padding:.55rem .4rem}.table-wrap{background:#fff}
+    [hidden]{display:none!important}
+  </style>
+</head>
+<body>
+  <main class="shell">
+    <header class="top"><span class="brand">Flat shortlist</span><button class="secondary" id="setupBtn" aria-label="Edit setup">Setup</button></header>
+    <nav class="tabs" aria-label="Main navigation"><button data-view="list" class="active">Flats</button><button data-view="compare">Compare</button><button data-view="importance">Priorities</button><button data-view="share">Share</button></nav>
+    <div id="message" class="status small" role="status"></div>
+    <section id="list" class="view active"></section><section id="form" class="view"></section><section id="detail" class="view"></section><section id="compare" class="view"></section><section id="importance" class="view"></section><section id="share" class="view"></section>
+    <footer class="footer">Map data © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer">OpenStreetMap contributors</a>. Addresses you look up are sent to Photon, and their map positions to Overpass. Everything else stays on this device unless you share it.</footer>
+  </main>
+  <dialog id="importDialog" aria-labelledby="importTitle"><form method="dialog"><h2 id="importTitle">Open this shortlist?</h2><p id="importText"></p><div class="actions"><button value="cancel" class="secondary">Cancel</button><button id="importAdd" value="add">Add to mine</button><button id="importReplace" value="replace" class="danger">Replace mine</button></div></form></dialog>
+  <script>
+'use strict';
+/* ---------- Rubric ---------- */
+const CRITERIA = {
+  city:{name:'City centre',auto:1,w:2}, place:{name:'Your regular place',auto:1,w:3},
+  transport:{name:'Public transport',auto:1,w:3}, supermarket:{name:'Supermarket',auto:1,w:3},
+  pharmacy:{name:'Pharmacy',auto:1,w:1}, cafes:{name:'Cafes and restaurants',auto:1,w:1},
+  park:{name:'Park',auto:1,w:2}, noise:{name:'Street noise risk',auto:1,w:2},
+  cost:{name:'Cost against budget',auto:1,w:3}, energy:{name:'Energy class',auto:1,w:1},
+  cleanliness:{name:'Cleanliness',w:3}, condition:{name:'Condition',w:3}, kitchen:{name:'Kitchen',w:2},
+  bathroom:{name:'Bathroom',w:2}, light:{name:'Natural light',w:2}, space:{name:'Space and layout',w:3},
+  quiet:{name:'Quiet inside',w:3}, heating:{name:'Heating and cooling',w:2}, damp:{name:'Damp and mould',w:3},
+  furniture:{name:'Furniture and appliances',w:1}, building:{name:'Building and security',w:2},
+  internet:{name:'Phone signal and internet',w:2}, landlord:{name:'Landlord or agent',w:2}
+};
+const KEYS = Object.keys(CRITERIA);
+const WALK = ['More than 20 min walk','Up to 20 min walk','Up to 15 min walk','Up to 10 min walk','Up to 5 min walk'];
+const FAR = ['More than 50 min walk','Up to 50 min walk','Up to 35 min walk','Up to 20 min walk','Up to 10 min walk'];
+const RUBRIC = {
+  city:FAR, place:FAR, supermarket:WALK, pharmacy:WALK, park:WALK,
+  transport:['Nothing within 10 min walk','Bus within 10 min','Bus within 5 min','Metro, tram or train within 10 min','Metro, tram or train within 5 min'],
+  cafes:['None within 500 m','1 to 4 within 500 m','5 to 9 within 500 m','10 to 19 within 500 m','20 or more within 500 m'],
+  noise:['Several noise sources right outside','High risk','Some risk','Low risk','No obvious source nearby'],
+  cost:['More than 15% over budget','Up to 15% over budget','Within budget','At least 10% under budget','At least 20% under budget'],
+  energy:['Class G','Class E or F','Class D','Class B or C','Class A'],
+  cleanliness:['Dirty, smells or signs of pests','Needs a deep clean before moving in','Fine after a normal clean','Clean everywhere you look','Spotless, even inside cupboards and oven'],
+  condition:['Serious faults: leaks, unsafe wiring, broken windows','Several repairs needed','Worn, but everything works','Well kept, only small marks','Like new or recently renovated'],
+  kitchen:['Missing or unusable','Very little space or equipment','Basic, but you can cook daily','Good space and equipment','Everything you need, and a pleasure to use'],
+  bathroom:['Broken fittings, mould or no hot water','Weak shower or old fittings','Works, nothing special','Good pressure, ventilation and fittings','Modern, bright and well ventilated'],
+  light:['Lights needed all day','Mostly dim','Main room gets some daylight','Bright for most of the day','Sun and big windows in every main room'],
+  space:['Too small or awkward to live in','Tight, little storage','Enough room for the basics','Comfortable with good storage','Generous, with a layout that suits you'],
+  quiet:['Constant noise with windows closed','Noise would disturb sleep','Noticeable with windows open','Quiet most of the time','Silent, even with windows open'],
+  heating:['No proper heating','Heating is weak, and no cooling','Heating works, no air conditioning','Good heating and some cooling','Heating and cooling you control in every room'],
+  damp:['Visible mould or wet walls','Musty smell or fresh paint over stains','Small marks worth asking about','No signs','No signs, dry and well ventilated'],
+  furniture:['Broken, or missing when promised','Old and uncomfortable','Basic but usable','Good quality, washing machine included','Excellent, nothing to buy'],
+  building:['Front door does not lock, or feels unsafe','Neglected entrance or stairs','Acceptable','Well kept with a solid door and intercom','Very secure and well managed'],
+  internet:['No signal and no internet option','Weak signal, slow connection','Usable for everyday things','Good signal and broadband','Fibre in place, strong signal, speed tested'],
+  landlord:['Pushy, evasive or wants cash up front','Slow or vague answers','Neutral','Clear and helpful','Very responsive, all documents ready']
+};
+const DEALS = [['contract','There is a written contract and it will be registered'],['residency','You can register residency (residenza) here'],['deposit','The deposit is three months’ rent or less'],['listing','The flat matches the listing']];
+const ENERGY = ['unknown','A4','A3','A2','A1','B','C','D','E','F','G'];
+
+/* ---------- Pure scoring ---------- */
+function metres(a,b){return Math.hypot((a.lat-b.lat)*111195,(a.lon-b.lon)*111195*Math.cos(a.lat*Math.PI/180))}
+function walkMinutes(m){return Math.max(1,Math.round(m*1.3/80))}
+function band(v,limits){for(let i=0;i<limits.length;i++)if(v<=limits[i])return 5-i;return 1}
+const proximity = min => min==null?1:band(min,[5,10,15,20]);
+const centre = min => band(min,[10,20,35,50]);
+function transit(rail,bus){if(rail!=null&&rail<=5)return 5;if(rail!=null&&rail<=10)return 4;if(bus!=null&&bus<=5)return 3;if(bus!=null&&bus<=10)return 2;return 1}
+const cafeScore = n => n>=20?5:n>=10?4:n>=5?3:n>=1?2:1;
+const noiseScore = x => Math.max(1,5-(x.major?2:x.secondary?1:0)-(x.rail?1:0)-(x.nightlife>=3?1:0));
+function costScore(cost,budget){const p=cost/budget;return p<=.8?5:p<=.9?4:p<=1?3:p<=1.15?2:1}
+const energyScore = e => /^A/.test(e)?5:/^[BC]$/.test(e)?4:e==='D'?3:/^[EF]$/.test(e)?2:e==='G'?1:null;
+function totalScore(scores,weights,keys=KEYS){
+  let sum=0,den=0,marked=0;
+  for(const k of keys){const s=scores[k];if(s>=1&&s<=5){marked++;sum+=weights[k]*(s-1)/4;den+=weights[k]}}
+  return {total:den?Math.round(100*sum/den):null,marked,possible:keys.length,early:marked/keys.length<.6};
+}
+/* Distance in metres to an OSM element's outline; 0 when the point is inside a closed area. */
+function outlineDistance(p,x){
+  const lines=x.geometry?[x.geometry]:(x.members||[]).filter(m=>m.geometry&&m.role!=='inner').map(m=>m.geometry);
+  const c=Math.cos(p.lat*Math.PI/180),flat=g=>[(g.lon-p.lon)*111195*c,(g.lat-p.lat)*111195];
+  let best=Infinity,inside=false;
+  for(const line of lines){
+    const pts=line.filter(Boolean).map(flat);
+    for(let i=1;i<pts.length;i++){
+      const [ax,ay]=pts[i-1],[bx,by]=pts[i],dx=bx-ax,dy=by-ay,l=dx*dx+dy*dy;
+      const t=l?Math.max(0,Math.min(1,-(ax*dx+ay*dy)/l)):0;
+      best=Math.min(best,Math.hypot(ax+t*dx,ay+t*dy));
+      if((ay>0)!==(by>0)&&0<(bx-ax)*(0-ay)/(by-ay)+ax)inside=!inside;
+    }
+  }
+  return inside?0:best;
+}
+
+/* ---------- State ---------- */
+const STORE='apartment-scorer-v1';
+const str=(v,n=300)=>typeof v==='string'||typeof v==='number'?String(v).slice(0,n):'';
+const num=v=>v!==''&&v!=null&&Number.isFinite(Number(v))&&Number(v)>=0?Number(v):null;
+const point=p=>p&&Number.isFinite(p.lat)&&Number.isFinite(p.lon)&&Math.abs(p.lat)<=90&&Math.abs(p.lon)<=180?{lat:p.lat,lon:p.lon}:null;
+const safeLink=v=>/^https?:\/\//i.test(str(v,2000))?str(v,2000):'';
+const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,8);
+function cleanPoi(x){
+  if(!x||typeof x!=='object')return null;
+  const near=v=>v&&num(v.m)!=null?{name:str(v.name,120),m:num(v.m)}:null;
+  return {supermarket:near(x.supermarket),pharmacy:near(x.pharmacy),park:near(x.park),rail:near(x.rail),bus:near(x.bus),cafes:num(x.cafes)||0,nightlife:num(x.nightlife)||0,major:!!x.major,secondary:!!x.secondary,railLine:!!x.railLine};
+}
+function cleanFlat(f){
+  const scores={};for(const k of KEYS){const s=Number(f.scores?.[k]);if([1,2,3,4,5].includes(s))scores[k]=s}
+  const deals={};for(const [k] of DEALS)if(['yes','no'].includes(f.deals?.[k]))deals[k]=f.deals[k];
+  return {id:uid(),address:str(f.address),nickname:str(f.nickname,80),rent:num(f.rent),extras:num(f.extras),size:num(f.size),link:safeLink(f.link),energy:ENERGY.includes(f.energy)?f.energy:'unknown',point:point(f.point),poi:point(f.point)?cleanPoi(f.poi):null,scores,deals,notes:str(f.notes,5000)};
+}
+/* Everything loaded from storage, a link or a file goes through here. */
+function cleanState(x){
+  if(!x||typeof x!=='object'||!x.setup||typeof x.setup!=='object'||!Array.isArray(x.flats))throw Error('invalid');
+  const weights={};for(const k of KEYS)weights[k]=[0,1,2,3].includes(x.weights?.[k])?x.weights[k]:CRITERIA[k].w;
+  const s=x.setup;
+  return {setup:{city:str(s.city),cityPoint:point(s.cityPoint),place:str(s.place),placePoint:point(s.placePoint),budget:num(s.budget)},weights,flats:x.flats.slice(0,200).filter(f=>f&&typeof f==='object'&&f.address).map(cleanFlat)};
+}
+const blank=()=>cleanState({setup:{},flats:[],weights:{}});
+let state=blank(),current=null;const busy=new Set();
+try{const raw=localStorage.getItem(STORE);if(raw)state=cleanState(JSON.parse(raw))}catch(e){}
+
+function minutesTo(f,p){return f.point&&p?walkMinutes(metres(f.point,p)):null}
+const monthly=f=>f.rent==null?null:f.rent+(f.extras||0);
+function autoScore(f,k){
+  const p=f.poi,min=v=>v?walkMinutes(v.m):null;
+  if(k==='city'||k==='place'){const m=minutesTo(f,k==='city'?state.setup.cityPoint:state.setup.placePoint);return m==null?null:centre(m)}
+  if(k==='cost')return monthly(f)!=null&&state.setup.budget?costScore(monthly(f),state.setup.budget):null;
+  if(k==='energy')return energyScore(f.energy);
+  if(!p)return null;
+  if(k==='transport')return transit(min(p.rail),min(p.bus));
+  if(k==='cafes')return cafeScore(p.cafes);
+  if(k==='noise')return noiseScore({major:p.major,secondary:p.secondary,rail:p.railLine,nightlife:p.nightlife});
+  return proximity(min(p[k]));
+}
+function evidence(f,k){
+  const p=f.poi,near=(v,what)=>v?(v.name||what)+', about '+walkMinutes(v.m)+' min walk':null;
+  if(k==='city'||k==='place'){
+    const to=k==='city'?state.setup.cityPoint:state.setup.placePoint,m=minutesTo(f,to);
+    return m!=null?'About '+m+' min walk ('+(metres(f.point,to)/1000).toFixed(1)+' km in a straight line)':!to?(k==='city'?'Choose the city in Setup':'Choose the place in Setup'):'Look up the address to score this';
+  }
+  if(k==='cost')return monthly(f)==null?'Add the rent to score this':!state.setup.budget?'Add a budget in Setup to score this':'€'+monthly(f)+' a month against a budget of €'+state.setup.budget;
+  if(k==='energy')return f.energy==='unknown'?'Ask for the energy certificate (APE)':'Class '+f.energy;
+  if(!p)return busy.has(f.id)?'Checking the map':f.point?'The map lookup has not finished':'Look up the address to score this';
+  if(k==='transport')return [near(p.rail,'Station or tram stop'),p.bus?(p.rail?'bus stop':'Bus stop')+' about '+walkMinutes(p.bus.m)+' min walk':null].filter(Boolean).join('; ')||'No stops found nearby';
+  if(k==='cafes')return p.cafes+' within 500 m';
+  if(k==='noise'){const r=[p.major?'a main road within 60 m':p.secondary?'a busy road within 60 m':null,p.railLine?'a railway within 100 m':null,p.nightlife>=3?p.nightlife+' bars or clubs within 100 m':null].filter(Boolean);return r.length?'There is '+r.join(' and ')+'. Listen for it at the viewing':'No busy road, railway or cluster of bars on the map'}
+  return near(p[k],CRITERIA[k].name)||'None found within about 20 min walk';
+}
+function scoresOf(f){const o={};for(const k of KEYS){const s=f.scores[k]??(CRITERIA[k].auto?autoScore(f,k):null);if(s!=null)o[k]=s}return o}
+const activeKeys=()=>KEYS.filter(k=>(k!=='place'||state.setup.placePoint)&&state.weights[k]>0);
+const totalOf=f=>totalScore(scoresOf(f),state.weights,activeKeys());
+const flagged=f=>DEALS.some(([k])=>f.deals[k]==='no');
+const title=f=>f.nickname||f.address;
+const ranked=()=>[...state.flats].sort((a,b)=>(totalOf(b).total??-1)-(totalOf(a).total??-1));
+
+/* ---------- Page helpers ---------- */
+const $=s=>document.querySelector(s);
+function el(tag,props={},...kids){
+  const x=document.createElement(tag);
+  for(const [k,v] of Object.entries(props)){if(v==null||v===false)continue;if(k.startsWith('on'))x.addEventListener(k.slice(2),v);else if(k==='value')x.value=v;else x.setAttribute(k==='cls'?'class':k,v===true?'':v)}
+  x.append(...kids.flat().filter(k=>k!=null&&k!==false));return x;
+}
+const btn=(label,onclick,cls='')=>el('button',{type:'button',cls,onclick},label);
+function say(msg,bad=false){const m=$('#message');m.textContent=msg;m.className='status small'+(bad?' bad':'')}
+function save(){try{localStorage.setItem(STORE,JSON.stringify(state));return true}catch(e){say('Could not save on this device. Download a backup from Share before closing.',true);return false}}
+function show(name,keep){
+  document.querySelectorAll('.view').forEach(x=>x.classList.toggle('active',x.id===name));
+  document.querySelectorAll('.tabs button').forEach(x=>{const on=x.dataset.view===name||(name==='detail'&&x.dataset.view==='list');x.classList.toggle('active',on);on?x.setAttribute('aria-current','page'):x.removeAttribute('aria-current')});
+  if(!keep)scrollTo(0,0);
+}
+const plate=t=>el('div',{cls:'plate','aria-label':t.total==null?'No score yet':'Score '+t.total+' out of 100'},t.total==null?'–':String(t.total));
+const progress=t=>(t.early&&t.total!=null?'Early score, ':'')+t.marked+' of '+t.possible+' marked';
+function money(f){if(f.rent==null)return 'Rent not added';const m=monthly(f);return '€'+m+' a month'+(f.extras?' with costs':'')+(f.size?', €'+(m/f.size).toFixed(1)+' per m²':'')}
+
+/* ---------- Address lookup ---------- */
+function picker({id,label,hint,value,placeholder,city,onpick}){
+  const out=el('div',{role:'status'}),input=el('input',{id,value:value||'',placeholder,autocomplete:'off'});
+  input.addEventListener('input',()=>{onpick(null);out.replaceChildren()});
+  const go=async()=>{
+    const q=input.value.trim();if(!q){out.replaceChildren('Type an address first.');return}
+    out.replaceChildren('Looking it up…');
+    try{
+      let u='https://photon.komoot.io/api/?limit=5&q='+encodeURIComponent(q);
+      if(city)u+='&layer=city';else if(state.setup.cityPoint)u+='&lat='+state.setup.cityPoint.lat+'&lon='+state.setup.cityPoint.lon;
+      const ctl=new AbortController(),timer=setTimeout(()=>ctl.abort(),15000);let j;
+      try{const r=await fetch(u,{signal:ctl.signal});if(!r.ok)throw Error();j=await r.json()}finally{clearTimeout(timer)}
+      const hits=(j.features||[]).filter(h=>h.geometry?.coordinates).sort((a,b)=>(b.properties.countrycode==='IT')-(a.properties.countrycode==='IT'));
+      if(!hits.length){out.replaceChildren('No match. Try the street name and city, without the flat number.');return}
+      out.replaceChildren(el('p',{cls:'small'},'Choose the right one:'),...hits.map(h=>{
+        const p=h.properties,street=[p.street||p.name,p.housenumber].filter(Boolean).join(' ');
+        const name=[...new Set([p.street&&p.name?p.name:null,street,p.postcode,p.city||(city?null:p.locality),p.state,p.country].filter(Boolean))].join(', ');
+        return el('button',{type:'button',cls:'result',onclick:()=>{
+          const pt={lat:h.geometry.coordinates[1],lon:h.geometry.coordinates[0]};
+          input.value=name;onpick({name,point:pt});
+          out.replaceChildren(el('p',{cls:'small good'},'Address chosen. ',el('a',{href:osm(pt),target:'_blank',rel:'noopener noreferrer'},'Check the pin on the map')),!city&&!p.housenumber?el('p',{cls:'small'},'The map only knows the street, so distances are approximate.'):null||'');
+        }},name)}));
+    }catch(e){out.replaceChildren('The address lookup did not respond. Check your connection and try again.')}
+  };
+  input.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();go()}});
+  return el('div',{},el('label',{for:id},label),hint?el('p',{cls:'small muted hint'},hint):null,el('div',{cls:'lookup'},input,btn('Look up',go,'secondary')),out);
+}
+const osm=p=>'https://www.openstreetmap.org/?mlat='+p.lat+'&mlon='+p.lon+'#map=18/'+p.lat+'/'+p.lon;
+const field=(id,label,value,props={})=>el('div',{},el('label',{for:id},label),el('input',{id,value:value??'',...props}));
+const number={type:'number',min:0,step:'any',inputmode:'decimal'};
+
+/* ---------- Views ---------- */
+function renderSetup(){
+  const d={...state.setup},err=el('p',{cls:'bad',role:'alert'});
+  $('#form').replaceChildren(el('form',{cls:'panel',novalidate:true,onsubmit:e=>{
+    e.preventDefault();
+    if(!d.cityPoint){err.textContent='Press Look up next to the city, then choose it from the list.';return}
+    if($('#place').value.trim()&&!d.placePoint){err.textContent='Look up the place you go most and choose it from the list, or clear it.';return}
+    d.budget=num($('#budget').value)||null;state.setup=d;if(save())say('Setup saved.');renderList();show('list');
+  }},el('h1',{},'Where are you looking?'),
+    picker({id:'city',label:'City',value:d.city,placeholder:'Bologna',city:true,onpick:r=>{d.city=r?.name||'';d.cityPoint=r?.point||null}}),
+    picker({id:'place',label:'Place you go most (optional)',hint:'Work or university, for example.',value:d.place,onpick:r=>{d.place=r?.name||'';d.placePoint=r?.point||null}}),
+    field('budget','Monthly budget in € (optional)',d.budget,number),err,
+    el('div',{cls:'actions'},el('button',{},'Save setup'),state.setup.cityPoint?btn('Cancel',()=>{renderList();show('list')},'secondary'):null)));
+  show('form');
+}
+function renderList(){
+  const v=$('#list');v.replaceChildren();
+  if(!state.setup.cityPoint&&!state.flats.length){v.append(el('div',{cls:'panel empty'},el('h1',{},'Score every flat the same way'),el('p',{},'Type in an address and the location scores fill themselves in. You mark the inside at the viewing.'),btn('Choose your city',renderSetup)));return}
+  v.append(el('div',{cls:'actions'},btn('Add a flat',()=>renderForm())));
+  if(!state.flats.length)v.append(el('div',{cls:'panel empty'},el('h1',{},'No flats yet'),el('p',{},'Add one from a listing before you visit. Location and cost are scored straight away.')));
+  for(const f of ranked()){const t=totalOf(f);v.append(el('button',{type:'button',cls:'flat-row',onclick:()=>renderDetail(f.id)},plate(t),el('span',{cls:'flat-info'},el('strong',{},title(f)),el('span',{cls:'small muted'},money(f)),el('span',{cls:'small muted'},progress(t)),flagged(f)?el('span',{cls:'small bad'},el('b',{},'Dealbreaker flagged')):null)))}
+}
+function renderForm(id){
+  const f=state.flats.find(x=>x.id===id),d=f?{...f}:cleanFlat({}),err=el('p',{cls:'bad',role:'alert'}),before=JSON.stringify(d.point);
+  $('#form').replaceChildren(el('form',{cls:'panel',novalidate:true,onsubmit:e=>{
+    e.preventDefault();const link=$('#link').value.trim(),address=$('#address').value.trim();
+    if(!address){err.textContent='Add the address.';return}
+    if(link&&!safeLink(link)){err.textContent='The listing link should start with https://';return}
+    Object.assign(d,{address,nickname:$('#nickname').value.trim(),rent:num($('#rent').value),extras:num($('#extras').value),size:num($('#size').value)||null,energy:$('#energy').value,link});
+    if(JSON.stringify(d.point)!==before)d.poi=null;
+    if(f)Object.assign(f,d);else state.flats.push(d);
+    save();renderDetail(d.id);if(d.point&&!d.poi)runLocation(d.id);
+  }},el('h1',{},f?'Edit flat':'Add a flat'),
+    picker({id:'address',label:'Address',hint:'Look it up to get the location scores. If you skip that, you can mark them yourself.',value:d.address,placeholder:'Via Zamboni 33, Bologna',onpick:r=>{d.point=r?.point||null}}),
+    field('nickname','Nickname (optional)',d.nickname,{placeholder:'Top floor with balcony',maxlength:80}),
+    el('div',{cls:'two'},field('rent','Monthly rent in €',d.rent,number),field('extras','Extra monthly costs in €',d.extras,number)),
+    el('div',{cls:'two'},field('size','Size in m²',d.size,number),el('div',{},el('label',{for:'energy'},'Energy class'),el('select',{id:'energy'},ENERGY.map(x=>el('option',{value:x,selected:x===d.energy},x==='unknown'?'Not known':x))))),
+    field('link','Listing link (optional)',d.link,{type:'url',placeholder:'https://'}),err,
+    el('div',{cls:'actions'},el('button',{},'Save flat'),btn('Cancel',()=>f?renderDetail(id):(renderList(),show('list')),'secondary'))));
+  show('form');
+}
+function criterion(f,k){
+  const c=CRITERIA[k],s=scoresOf(f)[k],own=f.scores[k]!=null,mark=v=>{if(v==null)delete f.scores[k];else f.scores[k]=v;save();renderDetail(f.id,'c-'+k)};
+  return el('details',{cls:'criterion'},el('summary',{id:'c-'+k},el('span',{cls:'mark'+(s?'':' none')},s?String(s):'–'),el('span',{cls:'what'},el('strong',{},c.name),el('span',{cls:'small muted'},c.auto?evidence(f,k):s?RUBRIC[k][s-1]:'Not marked'),c.auto&&own?el('span',{cls:'small'},'Changed by you: '+RUBRIC[k][s-1]):null)),
+    el('div',{cls:'levels',role:'group','aria-label':c.name},[5,4,3,2,1].map(n=>el('button',{type:'button',cls:'level','aria-pressed':String(s===n),onclick:()=>mark(n)},el('b',{},String(n)),el('span',{},RUBRIC[k][n-1]))),own?btn(c.auto?'Use the automatic score':'Clear this mark',()=>mark(null),'secondary'):null));
+}
+function renderDetail(id,focus){
+  const f=state.flats.find(x=>x.id===id);if(!f){renderList();show('list');return}
+  const keep=!!focus,y=scrollY,t=totalOf(f),v=$('#detail');current=id;
+  const autos=KEYS.filter(k=>CRITERIA[k].auto&&(k!=='place'||state.setup.placePoint)),mine=KEYS.filter(k=>!CRITERIA[k].auto);
+  const notes=el('textarea',{id:'notes',value:f.notes,maxlength:5000,oninput:e=>{f.notes=e.target.value;save()}});
+  v.replaceChildren(
+    el('div',{cls:'panel'},el('div',{cls:'head'},plate(t),el('div',{},el('h1',{},title(f)),f.nickname?el('div',{cls:'small muted'},f.address):null,el('div',{cls:'small'},money(f)),el('div',{cls:'small'},progress(t)),flagged(f)?el('div',{cls:'small bad'},el('b',{},'Dealbreaker flagged')):null)),
+      el('p',{cls:'links small'},f.link?el('a',{href:f.link,target:'_blank',rel:'noopener noreferrer'},'Open listing'):null,f.point?el('a',{href:osm(f.point),target:'_blank',rel:'noopener noreferrer'},'Check the pin on the map'):null),
+      el('div',{cls:'actions'},btn('Edit details',()=>renderForm(id),'secondary'),btn('Delete',()=>{if(confirm('Delete '+title(f)+'? This cannot be undone.')){state.flats=state.flats.filter(x=>x.id!==id);save();renderList();show('list')}},'danger-quiet'))),
+    el('div',{cls:'panel'},el('h2',{},'Filled in for you'),el('p',{cls:'small muted'},'Walking times are estimates from map distance. Tap a row to see the scale or change the score.'),autos.map(k=>criterion(f,k)),
+      f.point?el('div',{cls:'actions'},el('button',{type:'button',cls:'secondary',disabled:busy.has(id),onclick:()=>runLocation(id)},busy.has(id)?'Checking the map…':'Check the map again')):null),
+    el('div',{cls:'panel'},el('h2',{},'Mark at the viewing'),el('p',{cls:'small muted'},'Tap a row and choose the line that fits best.'),mine.map(k=>criterion(f,k))),
+    el('div',{cls:'panel'},el('h2',{},'Dealbreakers'),el('p',{cls:'small muted'},'A “no” flags the flat but leaves its score alone. These are prompts, not legal advice.'),
+      DEALS.map(([k,label])=>el('div',{cls:'deal'},el('label',{for:'d-'+k},label),el('select',{id:'d-'+k,onchange:e=>{if(e.target.value)f.deals[k]=e.target.value;else delete f.deals[k];save();renderDetail(id,'d-'+k)}},[['','Not asked yet'],['yes','Yes'],['no','No']].map(([val,l])=>el('option',{value:val,selected:(f.deals[k]||'')===val},l)))))),
+    el('div',{cls:'panel'},el('label',{for:'notes'},'Notes'),notes));
+  show('detail',keep);if(keep){if(typeof focus==='string')document.getElementById(focus)?.focus({preventScroll:true});scrollTo(0,y)}
+}
+function query(p){
+  const a=r=>'(around:'+r+','+p.lat+','+p.lon+')';
+  return '[out:json][timeout:25];(nwr[shop=supermarket]'+a(1300)+';nwr[amenity=pharmacy]'+a(1300)+';nwr[amenity~"^(cafe|restaurant)$"]'+a(500)+';nwr[amenity~"^(bar|pub|nightclub)$"]'+a(100)+';nwr[railway~"^(station|halt|tram_stop|subway_entrance)$"]'+a(800)+';node[highway=bus_stop]'+a(800)+';);out center tags;(way[highway~"^(motorway|trunk|primary|secondary)$"][tunnel!=yes]'+a(60)+';way[railway=rail][tunnel!=yes]'+a(100)+';);out tags;(way[leisure=park]'+a(1300)+';relation[leisure=park]'+a(1300)+';);out tags geom;';
+}
+function readPoi(j,p){
+  const at=(k,...vals)=>j.elements.filter(x=>vals.includes(x.tags?.[k]));
+  const dist=x=>x.geometry||x.members?outlineDistance(p,x):metres(p,x.center||x);
+  const near=list=>{let b=null;for(const x of list){const m=dist(x);if(Number.isFinite(m)&&(!b||m<b.m))b={name:str(x.tags.name,120),m:Math.round(m)}}return b};
+  return {supermarket:near(at('shop','supermarket')),pharmacy:near(at('amenity','pharmacy')),park:near(at('leisure','park')),rail:near(at('railway','station','halt','tram_stop','subway_entrance')),bus:near(at('highway','bus_stop')),cafes:at('amenity','cafe','restaurant').length,nightlife:at('amenity','bar','pub','nightclub').filter(x=>dist(x)<=110).length,major:at('highway','motorway','trunk','primary').length>0,secondary:at('highway','secondary').length>0,railLine:at('railway','rail').length>0};
+}
+async function overpass(p,host){
+  const c=new AbortController(),timer=setTimeout(()=>c.abort(),15000);
+  try{const r=await fetch('https://'+host+'/api/interpreter',{method:'POST',body:new URLSearchParams({data:query(p)}),signal:c.signal});if(!r.ok)throw Error('http');const j=await r.json();if(j.remark||!Array.isArray(j.elements))throw Error('incomplete');return j}finally{clearTimeout(timer)}
+}
+async function runLocation(id){
+  let f=state.flats.find(x=>x.id===id);if(!f?.point||busy.has(id))return;
+  const p=f.point,refresh=()=>{if(current===id&&$('#detail').classList.contains('active')){const a=document.activeElement;if(a?.id!=='notes')renderDetail(id,a?.id||true)}else if($('#list').classList.contains('active'))renderList()};
+  busy.add(id);say('Checking what is near '+title(f)+'…');refresh();
+  try{
+    /* Same service, two addresses: the main one can land on an overloaded server. */
+    let j;const hosts=['overpass-api.de','lz4.overpass-api.de','overpass-api.de','lz4.overpass-api.de'];
+    for(let i=0;!j;i++){try{j=await overpass(p,hosts[i])}catch(e){if(i===hosts.length-1)throw e;await new Promise(r=>setTimeout(r,1500*(i+1)))}}
+    f=state.flats.find(x=>x.id===id);
+    if(f?.point&&f.point.lat===p.lat&&f.point.lon===p.lon){f.poi=readPoi(j,p);if(save())say('Location scores are ready.')}
+  }catch(e){say('Location scores couldn’t load. Open the flat and press “Check the map again”.',true)}
+  busy.delete(id);refresh();
+}
+function renderCompare(){
+  const v=$('#compare'),fs=ranked();v.replaceChildren(el('h1',{},'Compare flats'));
+  if(!fs.length)v.append(el('p',{},'Add a flat first.'));
+  else{
+    const all=fs.map(scoresOf),row=(name,vals,unit)=>{const top=Math.max(...vals.filter(x=>x!=null)),tie=vals.every(x=>x===top);return el('tr',{},el('th',{scope:'row'},name),vals.map(x=>el('td',{cls:x!=null&&x===top&&!tie?'best':''},x==null?'–':x+unit,x!=null&&x===top&&!tie?el('span',{cls:'small'},' best'):null)))};
+    v.append(el('div',{cls:'table-wrap',tabindex:0},el('table',{cls:'compare'},el('thead',{},el('tr',{},el('td',{}),fs.map(f=>el('th',{scope:'col'},title(f),flagged(f)?el('div',{cls:'small bad'},'Dealbreaker'):null)))),el('tbody',{},row('Total',fs.map(f=>totalOf(f).total),''),el('tr',{},el('th',{scope:'row'},'Monthly cost'),fs.map(f=>el('td',{},monthly(f)==null?'–':'€'+monthly(f)))),activeKeys().map(k=>row(CRITERIA[k].name,all.map(s=>s[k]),''))))));
+  }
+  show('compare');
+}
+function renderImportance(){
+  $('#importance').replaceChildren(el('div',{cls:'panel'},el('h1',{},'What matters to you?'),el('p',{cls:'muted'},'More important things count for more in the total.'),KEYS.map(k=>el('div',{cls:'import-row'},el('label',{for:'w-'+k},CRITERIA[k].name),el('select',{id:'w-'+k,onchange:e=>{state.weights[k]=Number(e.target.value);save()}},['Ignore','Nice to have','Important','Essential'].map((s,n)=>el('option',{value:n,selected:state.weights[k]===n},s)))))));
+  show('importance');
+}
+
+/* ---------- Sharing ---------- */
+const encode=s=>{let b='';for(const c of new TextEncoder().encode(s))b+=String.fromCharCode(c);return btoa(b).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'')};
+const decode=s=>new TextDecoder('utf-8',{fatal:true}).decode(Uint8Array.from(atob(s.replace(/-/g,'+').replace(/_/g,'/')),c=>c.charCodeAt(0)));
+function download(name,blob){const a=el('a',{href:URL.createObjectURL(blob),download:name});document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),10000)}
+function renderShare(){
+  const file=el('input',{type:'file',id:'restore',accept:'.json,application/json',onchange:async e=>{const x=e.target.files[0];e.target.value='';if(!x)return;try{askImport(cleanState(JSON.parse(await x.text())))}catch(err){say('That file is not a flat shortlist backup.',true)}}});
+  const linkBox=el('textarea',{readonly:true,hidden:true,'aria-label':'Share link'});
+  $('#share').replaceChildren(
+    el('div',{cls:'panel'},el('h1',{},'Share your list'),el('p',{},'The link holds a copy of your flats, scores and notes, including addresses. Later changes need a new link.'),btn('Copy share link',async()=>{const u=location.href.split('#')[0]+'#data='+encode(JSON.stringify(state));try{await navigator.clipboard.writeText(u);say('Link copied.')}catch(e){linkBox.hidden=false;linkBox.value=u;linkBox.select();say('Copy the link from the box.')}}),linkBox),
+    el('div',{cls:'panel'},el('h2',{},'Excel'),el('p',{},'Get a marking sheet with your flats, the scale and totals that update when you change a score.'),btn('Download Excel file',()=>download('flat-shortlist.xlsx',xlsx()))),
+    el('div',{cls:'panel'},el('h2',{},'Backup'),el('p',{},'Your list lives in this browser only. A backup lets you move it or get it back.'),btn('Download backup',()=>download('flat-shortlist-backup.json',new Blob([JSON.stringify(state,null,1)],{type:'application/json'}))),el('label',{for:'restore'},'Restore from a backup'),file));
+  show('share');
+}
+function askImport(x){
+  const d=$('#importDialog');$('#importText').textContent='It has '+x.flats.length+(x.flats.length===1?' flat':' flats')+(x.setup.city?' and is set up for '+x.setup.city:'')+'. You have '+state.flats.length+' now.';
+  d.returnValue='';d.onclose=()=>{if(d.returnValue==='add'){state.flats.push(...x.flats);if(!state.setup.cityPoint)state.setup=x.setup;save()}else if(d.returnValue==='replace'){state=x;save()}renderList();show('list')};d.showModal();
+}
+function crc32(b){let c=-1;for(const x of b){c^=x;for(let i=0;i<8;i++)c=c>>>1^(c&1?0xEDB88320:0)}return(c^-1)>>>0}
+function xlsx(){
+  const fs=ranked(),n=KEYS.length,last=n+1,X=s=>String(s).replace(/[\x00-\x08\x0b\x0c\x0e-\x1f]/g,'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+  const col=i=>{let s='';for(i++;i;i=Math.floor((i-1)/26))s=String.fromCharCode(65+(i-1)%26)+s;return s};
+  const cell=(v,r,c)=>{if(v==null||v==='')return '';let s=r===0?1:0;if(typeof v==='object'&&v.s!=null)s=v.s;const ref='<c r="'+col(c)+(r+1)+'" s="'+s+'"';if(typeof v==='object'){if(v.f)return ref+'><f>'+X(v.f)+'</f>'+(v.v==null?'':'<v>'+v.v+'</v>')+'</c>';v=v.v;if(v==null)return ref+'/>'}return typeof v==='number'?ref+'><v>'+v+'</v></c>':ref+' t="inlineStr"><is><t xml:space="preserve">'+X(v)+'</t></is></c>'};
+  const sheet=(rows,widths,extra='')=>'<worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><sheetViews><sheetView workbookViewId="0"><pane xSplit="1" ySplit="1" topLeftCell="B2" activePane="bottomRight" state="frozen"/></sheetView></sheetViews><cols>'+widths.map((w,i)=>'<col min="'+(i+1)+'" max="'+(i+1)+'" width="'+w+'" customWidth="1"/>').join('')+'</cols><sheetData>'+rows.map((r,i)=>'<row r="'+(i+1)+'">'+r.map((v,c)=>cell(v,i,c)).join('')+'</row>').join('')+'</sheetData>'+extra+'</worksheet>';
+  const slots=Math.max(fs.length+5,8),sc=fs.map(scoresOf),act=activeKeys();
+  const total=i=>{const c=col(i+2),w='$B$2:$B$'+last,r=c+'2:'+c+last;return {f:'IF(SUMPRODUCT('+w+'*('+r+'<>""))=0,"",ROUND(100*SUMPRODUCT('+w+'*('+r+'<>"")*('+r+'-1))/4/SUMPRODUCT('+w+'*('+r+'<>"")),0))',v:fs[i]?totalOf(fs[i]).total:null,s:1}};
+  const S=[...Array(slots).keys()];
+  const scores=[['Criterion','Importance (0 to 3)',...S.map(i=>fs[i]?title(fs[i]):'Flat '+(i+1))],...KEYS.map(k=>[CRITERIA[k].name,{v:act.includes(k)||k!=='place'?state.weights[k]:0,s:2},...S.map(i=>({v:sc[i]?.[k]??null,s:2}))]),[{v:'Total out of 100',s:1},null,...S.map(total)],[],['Fill in the blue cells. Score 1 (worst) to 5 (best) using the Rubric sheet. Leave a cell empty if you have not checked it.']];
+  const ranking=[['Flat','Score','Marked','Rent (€)','Extra costs (€)','Size (m²)','Energy class','Dealbreaker','Address','Listing','Notes'],...fs.map((f,i)=>[title(f),{f:"Scores!"+col(i+2)+(n+2),v:totalOf(f).total,s:0},totalOf(f).marked,f.rent,f.extras,f.size,f.energy==='unknown'?'Not known':f.energy,flagged(f)?'Yes':'No',f.address,f.link,f.notes])];
+  const rubric=[['Criterion','1','2','3','4','5'],...KEYS.map(k=>[CRITERIA[k].name,...RUBRIC[k].map(v=>({v,s:3}))])];
+  const dv=(ref,a,b)=>'<dataValidation type="whole" allowBlank="1" showErrorMessage="1" errorTitle="Score" error="Use a whole number from '+a+' to '+b+'" sqref="'+ref+'"><formula1>'+a+'</formula1><formula2>'+b+'</formula2></dataValidation>';
+  const O='http://schemas.openxmlformats.org/',M='application/vnd.openxmlformats-officedocument.spreadsheetml.',names=['Scores','Ranking','Rubric'];
+  const font=(b,c)=>'<font>'+(b?'<b/>':'')+'<sz val="11"/><color rgb="FF'+c+'"/><name val="Arial"/></font>',xf=(f,fill,b,wrap)=>'<xf numFmtId="0" fontId="'+f+'" fillId="'+fill+'" borderId="'+b+'" xfId="0" applyFont="1" applyFill="1" applyBorder="1" applyAlignment="1"><alignment vertical="top"'+(wrap?' wrapText="1"':'')+'/></xf>',side=['left','right','top','bottom'].map(s=>'<'+s+' style="thin"><color rgb="FFC8D2DC"/></'+s+'>').join('');
+  const files={
+    '[Content_Types].xml':'<Types xmlns="'+O+'package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/xl/workbook.xml" ContentType="'+M+'sheet.main+xml"/><Override PartName="/xl/styles.xml" ContentType="'+M+'styles+xml"/>'+names.map((_,i)=>'<Override PartName="/xl/worksheets/sheet'+(i+1)+'.xml" ContentType="'+M+'worksheet+xml"/>').join('')+'</Types>',
+    '_rels/.rels':'<Relationships xmlns="'+O+'package/2006/relationships"><Relationship Id="rId1" Type="'+O+'officeDocument/2006/relationships/officeDocument" Target="xl/workbook.xml"/></Relationships>',
+    'xl/workbook.xml':'<workbook xmlns="'+O+'spreadsheetml/2006/main" xmlns:r="'+O+'officeDocument/2006/relationships"><sheets>'+names.map((s,i)=>'<sheet name="'+s+'" sheetId="'+(i+1)+'" r:id="rId'+(i+1)+'"/>').join('')+'</sheets><calcPr calcId="191029" fullCalcOnLoad="1"/></workbook>',
+    'xl/_rels/workbook.xml.rels':'<Relationships xmlns="'+O+'package/2006/relationships">'+names.map((_,i)=>'<Relationship Id="rId'+(i+1)+'" Type="'+O+'officeDocument/2006/relationships/worksheet" Target="worksheets/sheet'+(i+1)+'.xml"/>').join('')+'<Relationship Id="rId4" Type="'+O+'officeDocument/2006/relationships/styles" Target="styles.xml"/></Relationships>',
+    'xl/styles.xml':'<styleSheet xmlns="'+O+'spreadsheetml/2006/main"><fonts count="3">'+font(0,'17223B')+font(1,'143C8C')+font(0,'0000FF')+'</fonts><fills count="3"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill><fill><patternFill patternType="solid"><fgColor rgb="FFE9EEF2"/></patternFill></fill></fills><borders count="2"><border><left/><right/><top/><bottom/></border><border>'+side+'</border></borders><cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs><cellXfs count="4">'+xf(0,0,0)+xf(1,0,0,1)+xf(2,2,1)+xf(0,0,0,1)+'</cellXfs></styleSheet>',
+    'xl/worksheets/sheet1.xml':sheet(scores,[30,14,...S.map(()=>18)],'<dataValidations count="2">'+dv('B2:B'+last,0,3)+dv('C2:'+col(slots+1)+last,1,5)+'</dataValidations>'),
+    'xl/worksheets/sheet2.xml':sheet(ranking,[30,9,9,11,15,11,13,13,45,40,60]),
+    'xl/worksheets/sheet3.xml':sheet(rubric,[28,32,32,32,32,32])
+  };
+  const enc=new TextEncoder(),le=(v,b)=>Array.from({length:b},(_,i)=>v>>>8*i&255),parts=[],central=[];let off=0;
+  for(const [name,body] of Object.entries(files)){
+    const nm=enc.encode(name),data=enc.encode('<?xml version="1.0" encoding="UTF-8" standalone="yes"?>'+body);
+    const meta=[...le(20,2),...le(0x800,2),...le(0,2),...le(0,2),...le(0x21,2),...le(crc32(data),4),...le(data.length,4),...le(data.length,4),...le(nm.length,2),...le(0,2)];
+    const h=new Uint8Array([...le(0x04034b50,4),...meta,...nm]);parts.push(h,data);
+    central.push(new Uint8Array([...le(0x02014b50,4),...le(20,2),...meta,...le(0,2),...le(0,2),...le(0,2),...le(0,4),...le(off,4),...nm]));off+=h.length+data.length;
+  }
+  const len=central.reduce((a,c)=>a+c.length,0);
+  parts.push(...central,new Uint8Array([...le(0x06054b50,4),...le(0,4),...le(central.length,2),...le(central.length,2),...le(len,4),...le(off,4),...le(0,2)]));
+  return new Blob(parts,{type:M+'sheet'});
+}
+window.__scorer={metres,walkMinutes,proximity,centre,transit,cafeScore,noiseScore,costScore,energyScore,totalScore,outlineDistance};
+
+/* ---------- Start ---------- */
+document.querySelectorAll('.tabs button').forEach(b=>b.onclick=()=>({list:()=>{renderList();show('list')},compare:renderCompare,importance:renderImportance,share:renderShare})[b.dataset.view]());
+$('#setupBtn').onclick=renderSetup;
+function fromHash(){if(!location.hash.startsWith('#data='))return;const raw=location.hash.slice(6);history.replaceState(null,'',location.href.split('#')[0]);try{askImport(cleanState(JSON.parse(decode(raw))))}catch(e){say('This shared link is incomplete. Ask for it again.',true)}}
+addEventListener('hashchange',fromHash);renderList();fromHash();
+</script>
+</body>
+</html>
