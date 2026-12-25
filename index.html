@@ -76,6 +76,7 @@ const RUBRIC = {
   internet:['No signal and no internet option','Weak signal, slow connection','Usable for everyday things','Good signal and broadband','Fibre in place, strong signal, speed tested'],
   landlord:['Pushy, evasive or wants cash up front','Slow or vague answers','Neutral','Clear and helpful','Very responsive, all documents ready']
 };
+const METRO = ['No metro within 20 min walk','Metro within 20 min walk','Metro within 15 min walk','Metro within 10 min walk','Metro within 5 min walk'];
 const DEALS = [['contract','There is a written contract and it will be registered'],['residency','You can register residency (residenza) here'],['deposit','The deposit is three months’ rent or less'],['listing','The flat matches the listing']];
 const ENERGY = ['unknown','A4','A3','A2','A1','B','C','D','E','F','G'];
 
@@ -122,7 +123,8 @@ const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,8);
 function cleanPoi(x){
   if(!x||typeof x!=='object')return null;
   const near=v=>v&&num(v.m)!=null?{name:str(v.name,120),m:num(v.m)}:null;
-  return {supermarket:near(x.supermarket),pharmacy:near(x.pharmacy),park:near(x.park),rail:near(x.rail),bus:near(x.bus),cafes:num(x.cafes)||0,nightlife:num(x.nightlife)||0,major:!!x.major,secondary:!!x.secondary,railLine:!!x.railLine};
+  const metro='metro' in x?{metro:near(x.metro)}:{};
+  return {...metro,supermarket:near(x.supermarket),pharmacy:near(x.pharmacy),park:near(x.park),rail:near(x.rail),bus:near(x.bus),cafes:num(x.cafes)||0,nightlife:num(x.nightlife)||0,major:!!x.major,secondary:!!x.secondary,railLine:!!x.railLine};
 }
 function cleanFlat(f){
   const scores={};for(const k of KEYS){const s=Number(f.scores?.[k]);if([1,2,3,4,5].includes(s))scores[k]=s}
@@ -134,12 +136,13 @@ function cleanState(x){
   if(!x||typeof x!=='object'||!x.setup||typeof x.setup!=='object'||!Array.isArray(x.flats))throw Error('invalid');
   const weights={};for(const k of KEYS)weights[k]=[0,1,2,3].includes(x.weights?.[k])?x.weights[k]:CRITERIA[k].w;
   const s=x.setup;
-  return {setup:{city:str(s.city),cityPoint:point(s.cityPoint),place:str(s.place),placePoint:point(s.placePoint),budget:num(s.budget)},weights,flats:x.flats.slice(0,200).filter(f=>f&&typeof f==='object'&&f.address).map(cleanFlat)};
+  return {setup:{city:str(s.city),cityPoint:point(s.cityPoint),place:str(s.place),placePoint:point(s.placePoint),budget:num(s.budget),metroOnly:s.metroOnly===true},weights,flats:x.flats.slice(0,200).filter(f=>f&&typeof f==='object'&&f.address).map(cleanFlat)};
 }
 const blank=()=>cleanState({setup:{},flats:[],weights:{}});
 let state=blank(),current=null,moreOpen=false;const busy=new Set();
 try{const raw=localStorage.getItem(STORE);if(raw)state=cleanState(JSON.parse(raw))}catch(e){}
 
+const levels=k=>k==='transport'&&state.setup.metroOnly?METRO:RUBRIC[k];
 function minutesTo(f,p){return f.point&&p?walkMinutes(metres(f.point,p)):null}
 const monthly=f=>f.rent==null?null:f.rent+(f.extras||0);
 function autoScore(f,k){
@@ -148,6 +151,7 @@ function autoScore(f,k){
   if(k==='cost')return monthly(f)!=null&&state.setup.budget?costScore(monthly(f),state.setup.budget):null;
   if(k==='energy')return energyScore(f.energy);
   if(!p)return null;
+  if(k==='transport'&&state.setup.metroOnly)return 'metro' in p?proximity(min(p.metro)):null;
   if(k==='transport')return transit(min(p.rail),min(p.bus));
   if(k==='cafes')return cafeScore(p.cafes);
   if(k==='noise')return noiseScore({major:p.major,secondary:p.secondary,rail:p.railLine,nightlife:p.nightlife});
@@ -162,6 +166,7 @@ function evidence(f,k){
   if(k==='cost')return monthly(f)==null?'Add the rent to score this':!state.setup.budget?'Add a budget in Settings to score this':'€'+monthly(f)+' a month against a budget of €'+state.setup.budget;
   if(k==='energy')return f.energy==='unknown'?'Ask for the energy certificate (APE)':'Class '+f.energy;
   if(!p)return busy.has(f.id)?'Checking the map':f.point?'The map lookup has not finished':'Look up the address to score this';
+  if(k==='transport'&&state.setup.metroOnly)return !('metro' in p)?(busy.has(f.id)?'Checking the map':'Press “Check the map again” to find the metro'):near(p.metro,'Metro station')||'No metro found within about 20 min walk';
   if(k==='transport')return [near(p.rail,'Station or tram stop'),p.bus?(p.rail?'bus stop':'Bus stop')+' about '+walkMinutes(p.bus.m)+' min walk':null].filter(Boolean).join('; ')||'No stops found nearby';
   if(k==='cafes')return p.cafes+' within 500 m';
   if(k==='noise'){const r=[p.major?'a main road within 60 m':p.secondary?'a busy road within 60 m':null,p.railLine?'a railway within 100 m':null,p.nightlife>=3?p.nightlife+' bars or clubs within 100 m':null].filter(Boolean);return r.length?'There is '+r.join(' and ')+'. Listen for it at the viewing':'No busy road, railway or cluster of bars on the map'}
@@ -234,10 +239,11 @@ function renderSetup(){
     e.preventDefault();
     if($('#city').value.trim()&&!d.cityPoint){err.textContent='Press Look up next to the city, then choose it from the list.';return}
     if($('#place').value.trim()&&!d.placePoint){err.textContent='Look up the place you go most and choose it from the list, or clear it.';return}
-    d.budget=num($('#budget').value)||null;state.setup=d;if(save())say('Settings saved.');if(next){next();return}renderList();show('list');
+    d.budget=num($('#budget').value)||null;d.metroOnly=$('#transit').value==='metro';state.setup=d;if(save())say('Settings saved.');findMetro();if(next){next();return}renderList();show('list');
   }},el('h1',{},'Settings'),
     picker({id:'place',label:'Place you go most (optional)',hint:'Work or university, for example.',value:d.place,onpick:r=>{d.place=r?.name||'';d.placePoint=r?.point||null}}),
     field('budget','Monthly budget in € (optional)',d.budget,number),
+    el('label',{for:'transit'},'Public transport'),el('select',{id:'transit'},[['all','Count metro, tram, train and bus'],['metro','Metro only']].map(([v,l])=>el('option',{value:v,selected:(v==='metro')===!!d.metroOnly},l))),
     picker({id:'city',label:'City',hint:'Used for the walk to the centre. Taken from your first flat.',value:d.city,placeholder:'Bologna',city:true,onpick:r=>{d.city=r?.name||'';d.cityPoint=r?.point||null}}),
     err,
     el('div',{cls:'actions'},el('button',{},'Save settings'),btn('Cancel',()=>{renderList();show('list')},'secondary')),
@@ -286,15 +292,15 @@ async function findCity(town,f){
 function redraw(id){if(current===id&&$('#detail').classList.contains('active')){const a=document.activeElement;if(a?.id!=='notes')renderDetail(id,a?.id||true)}else if($('#list').classList.contains('active'))renderList()}
 /* One-tap marks for the viewing: numbers in a row, the ends explained, the chosen level spelled out. */
 function quick(f,k){
-  const s=f.scores[k],T=RUBRIC[k];
+  const s=f.scores[k],T=levels(k);
   return el('div',{cls:'quick',role:'group','aria-label':CRITERIA[k].name},el('strong',{},CRITERIA[k].name),
     el('div',{cls:'taps'},[1,2,3,4,5].map(n=>el('button',{type:'button',id:'q-'+k+n,cls:'level','aria-pressed':String(s===n),'aria-label':n+': '+T[n-1],onclick:()=>{if(s===n)delete f.scores[k];else f.scores[k]=n;save();renderDetail(f.id,'q-'+k+n)}},String(n)))),
     s?el('div',{cls:'small'},T[s-1]):el('div',{cls:'ends small muted'},el('span',{},T[0]),el('span',{},T[4])));
 }
 function criterion(f,k){
   const c=CRITERIA[k],s=scoresOf(f)[k],own=f.scores[k]!=null,mark=v=>{if(v==null)delete f.scores[k];else f.scores[k]=v;save();renderDetail(f.id,'c-'+k)};
-  return el('details',{cls:'criterion'},el('summary',{id:'c-'+k},el('span',{cls:'mark'+(s?'':' none')},s?String(s):'–'),el('span',{cls:'what'},el('strong',{},c.name),el('span',{cls:'small muted'},c.auto?evidence(f,k):s?RUBRIC[k][s-1]:'Not marked'),c.auto&&own?el('span',{cls:'small'},'Changed by you: '+RUBRIC[k][s-1]):null)),
-    el('div',{cls:'levels',role:'group','aria-label':c.name},[5,4,3,2,1].map(n=>el('button',{type:'button',cls:'level','aria-pressed':String(s===n),onclick:()=>mark(n)},el('b',{},String(n)),el('span',{},RUBRIC[k][n-1]))),own?btn(c.auto?'Use the automatic score':'Clear this mark',()=>mark(null),'secondary'):null));
+  return el('details',{cls:'criterion'},el('summary',{id:'c-'+k},el('span',{cls:'mark'+(s?'':' none')},s?String(s):'–'),el('span',{cls:'what'},el('strong',{},c.name),el('span',{cls:'small muted'},c.auto?evidence(f,k):s?levels(k)[s-1]:'Not marked'),c.auto&&own?el('span',{cls:'small'},'Changed by you: '+levels(k)[s-1]):null)),
+    el('div',{cls:'levels',role:'group','aria-label':c.name},[5,4,3,2,1].map(n=>el('button',{type:'button',cls:'level','aria-pressed':String(s===n),onclick:()=>mark(n)},el('b',{},String(n)),el('span',{},levels(k)[n-1]))),own?btn(c.auto?'Use the automatic score':'Clear this mark',()=>mark(null),'secondary'):null));
 }
 function renderDetail(id,focus){
   const f=state.flats.find(x=>x.id===id);if(!f){renderList();show('list');return}
@@ -315,13 +321,16 @@ function renderDetail(id,focus){
 }
 function query(p){
   const a=r=>'(around:'+r+','+p.lat+','+p.lon+')';
-  return '[out:json][timeout:25];(nwr[shop=supermarket]'+a(1300)+';nwr[amenity=pharmacy]'+a(1300)+';nwr[amenity~"^(cafe|restaurant)$"]'+a(500)+';nwr[amenity~"^(bar|pub|nightclub)$"]'+a(100)+';nwr[railway~"^(station|halt|tram_stop|subway_entrance)$"]'+a(800)+';node[highway=bus_stop]'+a(800)+';);out center tags;(way[highway~"^(motorway|trunk|primary|secondary)$"][tunnel!=yes]'+a(60)+';way[railway=rail][tunnel!=yes]'+a(100)+';);out tags;(way[leisure=park]'+a(1300)+';relation[leisure=park]'+a(1300)+';);out tags geom;';
+  return '[out:json][timeout:25];(nwr[shop=supermarket]'+a(1300)+';nwr[amenity=pharmacy]'+a(1300)+';nwr[amenity~"^(cafe|restaurant)$"]'+a(500)+';nwr[amenity~"^(bar|pub|nightclub)$"]'+a(100)+';nwr[railway~"^(station|subway_entrance)$"]'+a(1300)+';nwr[railway~"^(halt|tram_stop)$"]'+a(800)+';node[highway=bus_stop]'+a(800)+';);out center tags;(way[highway~"^(motorway|trunk|primary|secondary)$"][tunnel!=yes]'+a(60)+';way[railway=rail][tunnel!=yes]'+a(100)+';);out tags;(way[leisure=park]'+a(1300)+';relation[leisure=park]'+a(1300)+';);out tags geom;';
 }
 function readPoi(j,p){
   const at=(k,...vals)=>j.elements.filter(x=>vals.includes(x.tags?.[k]));
   const dist=x=>x.geometry||x.members?outlineDistance(p,x):metres(p,x.center||x);
   const near=list=>{let b=null;for(const x of list){const m=dist(x);if(Number.isFinite(m)&&(!b||m<b.m))b={name:str(x.tags.name,120),m:Math.round(m)}}return b};
-  return {supermarket:near(at('shop','supermarket')),pharmacy:near(at('amenity','pharmacy')),park:near(at('leisure','park')),rail:near(at('railway','station','halt','tram_stop','subway_entrance')),bus:near(at('highway','bus_stop')),cafes:at('amenity','cafe','restaurant').length,nightlife:at('amenity','bar','pub','nightclub').filter(x=>dist(x)<=110).length,major:at('highway','motorway','trunk','primary').length>0,secondary:at('highway','secondary').length>0,railLine:at('railway','rail').length>0};
+  const within=(v,m)=>v&&v.m<=m?v:null;
+  const underground=at('railway','subway_entrance').concat(at('railway','station').filter(x=>x.tags.station==='subway'||x.tags.subway==='yes')),metro=near(underground);
+  if(metro&&!metro.name)metro.name=near(underground.filter(x=>x.tags.name&&x.tags.railway==='station'))?.name||'';
+  return {metro,supermarket:near(at('shop','supermarket')),pharmacy:near(at('amenity','pharmacy')),park:near(at('leisure','park')),rail:within(near(at('railway','station','halt','tram_stop','subway_entrance')),800),bus:near(at('highway','bus_stop')),cafes:at('amenity','cafe','restaurant').length,nightlife:at('amenity','bar','pub','nightclub').filter(x=>dist(x)<=110).length,major:at('highway','motorway','trunk','primary').length>0,secondary:at('highway','secondary').length>0,railLine:at('railway','rail').length>0};
 }
 async function overpass(p,host){
   const c=new AbortController(),timer=setTimeout(()=>c.abort(),15000);
@@ -340,6 +349,8 @@ async function runLocation(id){
   }catch(e){say('Location scores couldn’t load. Open the flat and press “Check the map again”.',true)}
   busy.delete(id);refresh();
 }
+/* Flats checked before "Metro only" existed need one more look at the map. One at a time, to be kind to a free service. */
+async function findMetro(){if(state.setup.metroOnly)for(const f of [...state.flats])if(f.point&&f.poi&&!('metro' in f.poi))await runLocation(f.id)}
 function renderCompare(){
   const v=$('#compare'),fs=ranked();v.replaceChildren(el('h1',{},'Compare flats'),el('p',{cls:'small muted'},'Within half a point is a tie. Go with the one you liked.'));
   if(!fs.length)v.append(el('p',{},'Add a flat first.'));
@@ -374,7 +385,7 @@ function renderShare(){
 }
 function askImport(x){
   const d=$('#importDialog');$('#importText').textContent='It has '+x.flats.length+(x.flats.length===1?' flat':' flats')+(x.setup.city?' and is set up for '+x.setup.city:'')+'. You have '+state.flats.length+' now.';
-  d.returnValue='';d.onclose=()=>{if(d.returnValue==='add'){state.flats.push(...x.flats);if(!state.setup.cityPoint)state.setup=x.setup;save()}else if(d.returnValue==='replace'){state=x;save()}renderList();show('list')};d.showModal();
+  d.returnValue='';d.onclose=()=>{if(d.returnValue==='add'){state.flats.push(...x.flats);if(!state.setup.cityPoint)state.setup=x.setup;save()}else if(d.returnValue==='replace'){state=x;save()}renderList();show('list');findMetro()};d.showModal();
 }
 function crc32(b){let c=-1;for(const x of b){c^=x;for(let i=0;i<8;i++)c=c>>>1^(c&1?0xEDB88320:0)}return(c^-1)>>>0}
 function xlsx(){
@@ -387,7 +398,7 @@ function xlsx(){
   const S=[...Array(slots).keys()];
   const scores=[['Criterion','Importance (0 to 3)',...S.map(i=>fs[i]?title(fs[i]):'Flat '+(i+1))],...KEYS.map(k=>[CRITERIA[k].name,{v:act.includes(k)||k!=='place'?state.weights[k]:0,s:2},...S.map(i=>({v:sc[i]?.[k]??null,s:2}))]),[{v:'Total out of 10',s:1},null,...S.map(total)],[],['Fill in the blue cells. Score 1 (worst) to 5 (best) using the Rubric sheet. Leave a cell empty if you have not checked it.']];
   const ranking=[['Flat','Score','Marked','Rent (€)','Extra costs (€)','Size (m²)','Energy class','Dealbreaker','Address','Listing','Notes'],...fs.map((f,i)=>[title(f),{f:"Scores!"+col(i+2)+(n+2),v:totalOf(f).total,s:0},totalOf(f).marked,f.rent,f.extras,f.size,f.energy==='unknown'?'Not known':f.energy,flagged(f)?'Yes':'No',f.address,f.link,f.notes])];
-  const rubric=[['Criterion','1','2','3','4','5'],...KEYS.map(k=>[CRITERIA[k].name,...RUBRIC[k].map(v=>({v,s:3}))])];
+  const rubric=[['Criterion','1','2','3','4','5'],...KEYS.map(k=>[CRITERIA[k].name,...levels(k).map(v=>({v,s:3}))])];
   const dv=(ref,a,b)=>'<dataValidation type="whole" allowBlank="1" showErrorMessage="1" errorTitle="Score" error="Use a whole number from '+a+' to '+b+'" sqref="'+ref+'"><formula1>'+a+'</formula1><formula2>'+b+'</formula2></dataValidation>';
   const O='http://schemas.openxmlformats.org/',M='application/vnd.openxmlformats-officedocument.spreadsheetml.',names=['Scores','Ranking','Rubric'];
   const font=(b,c)=>'<font>'+(b?'<b/>':'')+'<sz val="11"/><color rgb="FF'+c+'"/><name val="Arial"/></font>',xf=(f,fill,b,wrap)=>'<xf numFmtId="0" fontId="'+f+'" fillId="'+fill+'" borderId="'+b+'" xfId="0" applyFont="1" applyFill="1" applyBorder="1" applyAlignment="1"><alignment vertical="top"'+(wrap?' wrapText="1"':'')+'/></xf>',side=['left','right','top','bottom'].map(s=>'<'+s+' style="thin"><color rgb="FFC8D2DC"/></'+s+'>').join('');
@@ -418,7 +429,7 @@ window.__scorer={metres,walkMinutes,proximity,centre,transit,cafeScore,noiseScor
 document.querySelectorAll('.tabs button').forEach(b=>b.onclick=()=>({list:()=>{renderList();show('list')},compare:renderCompare,share:renderShare})[b.dataset.view]());
 $('#setupBtn').onclick=renderSetup;
 function fromHash(){if(!location.hash.startsWith('#data='))return;const raw=location.hash.slice(6);history.replaceState(null,'',location.href.split('#')[0]);try{askImport(cleanState(JSON.parse(decode(raw))))}catch(e){say('This shared link is incomplete. Ask for it again.',true)}}
-addEventListener('hashchange',fromHash);renderList();fromHash();
+addEventListener('hashchange',fromHash);renderList();fromHash();findMetro();
 </script>
 </body>
 </html>

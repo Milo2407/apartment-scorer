@@ -20,7 +20,7 @@ Every automatic score shows its evidence ("Nearest supermarket: Esselunga, about
 Automatic (walking minutes = straight-line metres * 1.3 / 80, labelled "about"):
 - City centre: <=10 min 5, <=20 4, <=35 3, <=50 2, else 1
 - Your place (only if set): same bands
-- Public transport: metro/tram/train station or stop <=5 min 5, <=10 4; bus stop <=5 min 3, <=10 2; else 1
+- Public transport: metro/tram/train station or stop <=5 min 5, <=10 4; bus stop <=5 min 3, <=10 2; else 1. Setting "Metro only": nearest metro (subway stations and entrances) in the supermarket bands, everything else ignored
 - Supermarket: <=5 5, <=10 4, <=15 3, <=20 2, else 1
 - Pharmacy: same as supermarket
 - Cafes and restaurants within 500 m: >=20 5, >=10 4, >=5 3, >=1 2, 0 1
